@@ -1,11 +1,11 @@
 {
- "generated_at": "2026-11-19T07:36:14-07:00",
+ "generated_at": "2026-11-22T10:37:27-07:00",
  "timezone": "America/Phoenix",
  "stale_entry_hours": 12,
  "counts": {
   "rows": 144,
-  "settled": 127,
-  "pending": 17,
+  "settled": 128,
+  "pending": 16,
   "stale": 16,
   "week_unverified": 0
  },
@@ -43,22 +43,22 @@
   {
    "tier": "D",
    "rows": 64,
-   "settled": 60,
+   "settled": 61,
    "stale": 11,
-   "graded_fresh": 49,
-   "mean_clv": -0.0218,
-   "beat_close_pct": 24.5,
-   "ats": "24-35-1"
+   "graded_fresh": 50,
+   "mean_clv": -0.0217,
+   "beat_close_pct": 24.0,
+   "ats": "25-35-1"
   },
   {
    "tier": "ALL",
    "rows": 144,
-   "settled": 127,
+   "settled": 128,
    "stale": 16,
-   "graded_fresh": 110,
+   "graded_fresh": 111,
    "mean_clv": -0.019,
-   "beat_close_pct": 23.6,
-   "ats": "52-71-3"
+   "beat_close_pct": 23.4,
+   "ats": "53-71-3"
   }
  ],
  "by_source_caller": [
@@ -66,11 +66,11 @@
    "source": "model",
    "caller": "engine",
    "n": 144,
-   "settled": 127,
-   "graded": 110,
+   "settled": 128,
+   "graded": 111,
    "mean_clv": -0.019,
-   "beat_close_pct": 23.6,
-   "wlp": "52-71-3"
+   "beat_close_pct": 23.4,
+   "wlp": "53-71-3"
   },
   {
    "source": "gut",
