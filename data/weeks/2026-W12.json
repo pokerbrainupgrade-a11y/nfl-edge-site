@@ -7,28 +7,28 @@
   "week": 12,
   "season": 2026,
   "source": "schedule row lookup: each slate game matched to games.parquet by home + away + kickoff date (America/Phoenix), week read from that row",
-  "slate_source": "odds pull 2026-11-24_071126 America/Phoenix (odds_latest.parquet)",
+  "slate_source": "odds pull 2026-11-29_070938 America/Phoenix (odds_latest.parquet)",
   "slate_window": {
-   "start": "2026-11-24T07:37:17-07:00",
+   "start": "2026-11-29T07:47:40-07:00",
    "end": "2026-11-30T23:59:59-07:00"
   },
-  "slate_games": 16,
-  "matched": 16,
+  "slate_games": 11,
+  "matched": 11,
   "unmatched": [],
   "weeks_seen": {
-   "wk12": 16
+   "wk12": 11
   },
   "disagreeing": [],
   "schedule": {
    "pulled_at": "2026-11-24 07:37 America/Phoenix",
-   "age_days": 0.0,
+   "age_days": 5.0,
    "stale": false,
    "max_age_days": 7,
    "refreshed": false,
    "error": null
   },
-  "checked_at": "2026-11-24T07:37:17-07:00",
-  "detail": "all 16 slate games between Tue 11/24 07:37 and Mon 11/30 23:59 matched schedule rows labelled week 12",
+  "checked_at": "2026-11-29T07:47:40-07:00",
+  "detail": "all 11 slate games between Sun 11/29 07:47 and Mon 11/30 23:59 matched schedule rows labelled week 12",
   "ledger": "shadow rows from this run are written with week_status=verified"
  },
  "bet_cards": [
@@ -44,9 +44,9 @@
    "tag_tier": "A",
    "market": "spread",
    "side": "LAC",
-   "bet": "LAC -1.5",
-   "line": -1.5,
-   "price": 102,
+   "bet": "LAC +3",
+   "line": 3.0,
+   "price": -102,
    "book": "draftkings",
    "estimate": {
     "basis": "backtested cover rate",
@@ -56,10 +56,10 @@
     "n": 490,
     "window": "2021-2025"
    },
-   "breakeven_pct": 49.5,
-   "edge_pts": 5.64,
+   "breakeven_pct": 45.97,
+   "edge_pts": 4.23,
    "becomes_bet_bar_pts": null,
-   "worst_line": -2.5,
+   "worst_line": null,
    "becomes_bet_line": null,
    "at_bar_now": null,
    "place_label": "PLACE THIS BET",
@@ -67,11 +67,11 @@
    "lines": [
     {
      "label": "THE LINE",
-     "text": "LAC -1.5 (+102) at DraftKings, pulled Tue 11/24 07:11 America/Phoenix."
+     "text": "LAC +3 (-102) at DraftKings, pulled Sun 11/29 07:09 America/Phoenix."
     },
     {
      "label": "WHAT IT MEANS",
-     "text": "The Chargers must win by 2 or more. Win by 1 or less, or lose, and the bet loses."
+     "text": "The Chargers win the bet if they win the game or lose by 2 or fewer. Lose by exactly 3 and the bet pushes: the stake comes back."
     },
     {
      "label": "OUR EDGE",
@@ -79,7 +79,7 @@
     },
     {
      "label": "PLACE THIS BET",
-     "text": "Take LAC -1.5. Do not take it worse than LAC -2.5."
+     "text": "Take LAC +3. Only at LAC +3 or better."
     }
    ]
   },
@@ -97,7 +97,7 @@
    "side": "NO",
    "bet": "NO +9.5",
    "line": 9.5,
-   "price": 100,
+   "price": -105,
    "book": "fanduel",
    "estimate": {
     "basis": "backtested cover rate",
@@ -107,18 +107,18 @@
     "n": 490,
     "window": "2021-2025"
    },
-   "breakeven_pct": 50.0,
-   "edge_pts": 5.14,
+   "breakeven_pct": 51.22,
+   "edge_pts": 3.92,
    "becomes_bet_bar_pts": 5.0,
    "worst_line": null,
-   "becomes_bet_line": 9.5,
-   "at_bar_now": true,
+   "becomes_bet_line": 10.0,
+   "at_bar_now": false,
    "place_label": "WATCH",
    "warning": null,
    "lines": [
     {
      "label": "THE LINE",
-     "text": "NO +9.5 (+100) at FanDuel, pulled Tue 11/24 07:11 America/Phoenix."
+     "text": "NO +9.5 (-105) at FanDuel, pulled Sun 11/29 07:09 America/Phoenix."
     },
     {
      "label": "WHAT IT MEANS",
@@ -130,58 +130,7 @@
     },
     {
      "label": "WATCH",
-     "text": "Watch \u2014 rule (a) is not met (one survivor angle), so the angles alone do not make this a bet. On price alone NO +9.5 clears the bar; whether price alone makes a bet is Q's call (DECIDE 1218923222722247)."
-    }
-   ]
-  },
-  {
-   "game_id": "2026_12_BAL_HOU",
-   "matchup": "BAL@HOU",
-   "home": "HOU",
-   "away": "BAL",
-   "kickoff_display": "Sun 11/29 11:00",
-   "kickoff_phoenix": "2026-11-29T11:00:00-07:00",
-   "tag": "POSSIBLE BET",
-   "tag_rank": 8,
-   "tag_tier": "B",
-   "market": "spread",
-   "side": "HOU",
-   "bet": "HOU -7",
-   "line": -7.0,
-   "price": -102,
-   "book": "betmgm",
-   "estimate": {
-    "basis": "backtested cover rate",
-    "angle": "off_thursday",
-    "weight": 0.5,
-    "pct": 54.19,
-    "n": 182,
-    "window": "2021-2025"
-   },
-   "breakeven_pct": 47.2,
-   "edge_pts": 3.45,
-   "becomes_bet_bar_pts": 5.0,
-   "worst_line": null,
-   "becomes_bet_line": -6.5,
-   "at_bar_now": false,
-   "place_label": "WATCH",
-   "warning": null,
-   "lines": [
-    {
-     "label": "THE LINE",
-     "text": "HOU -7 (-102) at BetMGM, pulled Tue 11/24 07:11 America/Phoenix."
-    },
-    {
-     "label": "WHAT IT MEANS",
-     "text": "Houston must win by 8 or more. Win by exactly 7 and the bet pushes: the stake comes back. Win by 6 or less, or lose, and the bet loses."
-    },
-    {
-     "label": "OUR EDGE",
-     "text": "Historical record, not a probability: off_thursday 54.2% over n=182 (2021-2025 window)."
-    },
-    {
-     "label": "WATCH",
-     "text": "Watch \u2014 not a bet at this price. Becomes a bet at HOU -6.5 or better."
+     "text": "Watch \u2014 not a bet at this price. Becomes a bet at NO +10 or better."
     }
    ]
   },
@@ -193,13 +142,13 @@
    "kickoff_display": "Sun 11/29 11:00",
    "kickoff_phoenix": "2026-11-29T11:00:00-07:00",
    "tag": "POSSIBLE BET",
-   "tag_rank": 5,
+   "tag_rank": 6,
    "tag_tier": "B",
    "market": "spread",
    "side": "IND",
-   "bet": "IND +6.5",
-   "line": 6.5,
-   "price": -104,
+   "bet": "IND +4.5",
+   "line": 4.5,
+   "price": -103,
    "book": "draftkings",
    "estimate": {
     "basis": "backtested cover rate",
@@ -209,22 +158,22 @@
     "n": 182,
     "window": "2021-2025"
    },
-   "breakeven_pct": 50.98,
-   "edge_pts": 3.21,
+   "breakeven_pct": 50.74,
+   "edge_pts": 3.45,
    "becomes_bet_bar_pts": 5.0,
    "worst_line": null,
-   "becomes_bet_line": 7.0,
+   "becomes_bet_line": 5.5,
    "at_bar_now": false,
    "place_label": "WATCH",
    "warning": null,
    "lines": [
     {
      "label": "THE LINE",
-     "text": "IND +6.5 (-104) at DraftKings, pulled Tue 11/24 07:11 America/Phoenix."
+     "text": "IND +4.5 (-103) at DraftKings, pulled Sun 11/29 07:09 America/Phoenix."
     },
     {
      "label": "WHAT IT MEANS",
-     "text": "Indianapolis wins the bet if they win the game or lose by 6 or fewer."
+     "text": "Indianapolis wins the bet if they win the game or lose by 4 or fewer."
     },
     {
      "label": "OUR EDGE",
@@ -232,160 +181,58 @@
     },
     {
      "label": "WATCH",
-     "text": "Watch \u2014 not a bet at this price. Becomes a bet at IND +7 or better."
+     "text": "Watch \u2014 not a bet at this price. Becomes a bet at IND +5.5 or better."
     }
    ]
   },
   {
-   "game_id": "2026_12_SEA_SF",
-   "matchup": "SEA@SF",
-   "home": "SF",
-   "away": "SEA",
-   "kickoff_display": "Sun 11/29 14:25",
-   "kickoff_phoenix": "2026-11-29T14:25:00-07:00",
+   "game_id": "2026_12_BAL_HOU",
+   "matchup": "BAL@HOU",
+   "home": "HOU",
+   "away": "BAL",
+   "kickoff_display": "Sun 11/29 11:00",
+   "kickoff_phoenix": "2026-11-29T11:00:00-07:00",
    "tag": "POSSIBLE BET",
-   "tag_rank": 6,
+   "tag_rank": 5,
    "tag_tier": "B",
    "market": "spread",
-   "side": "SEA",
-   "bet": "SEA +3",
-   "line": 3.0,
-   "price": 100,
-   "book": "draftkings",
+   "side": "HOU",
+   "bet": "HOU -6.5",
+   "line": -6.5,
+   "price": -105,
+   "book": "fanduel",
    "estimate": {
     "basis": "backtested cover rate",
-    "angle": "off_international",
+    "angle": "off_thursday",
     "weight": 0.5,
-    "pct": 52.94,
-    "n": 34,
-    "window": "2020-2024"
-   },
-   "breakeven_pct": 45.52,
-   "edge_pts": 2.68,
-   "becomes_bet_bar_pts": 5.0,
-   "worst_line": null,
-   "becomes_bet_line": 3.5,
-   "at_bar_now": false,
-   "place_label": "WATCH",
-   "warning": null,
-   "lines": [
-    {
-     "label": "THE LINE",
-     "text": "SEA +3 (+100) at DraftKings, pulled Tue 11/24 07:11 America/Phoenix."
-    },
-    {
-     "label": "WHAT IT MEANS",
-     "text": "Seattle wins the bet if they win the game or lose by 2 or fewer. Lose by exactly 3 and the bet pushes: the stake comes back."
-    },
-    {
-     "label": "OUR EDGE",
-     "text": "Historical record, not a probability: off_international 52.9% over n=34 (2020-2024 window)."
-    },
-    {
-     "label": "WATCH",
-     "text": "Watch \u2014 not a bet at this price. Becomes a bet at SEA +3.5 or better."
-    }
-   ]
-  },
-  {
-   "game_id": "2026_12_LV_CLE",
-   "matchup": "LV@CLE",
-   "home": "CLE",
-   "away": "LV",
-   "kickoff_display": "Sun 11/29 18:20",
-   "kickoff_phoenix": "2026-11-29T18:20:00-07:00",
-   "tag": "POSSIBLE BET",
-   "tag_rank": 7,
-   "tag_tier": "B",
-   "market": "total",
-   "side": "under",
-   "bet": "LV@CLE UNDER 41.5",
-   "line": 41.5,
-   "price": -112,
-   "book": "betmgm",
-   "estimate": {
-    "basis": "backtested cover rate",
-    "angle": "dome_team_outdoors_cold",
-    "weight": 0.5,
-    "pct": 54.35,
-    "n": 186,
-    "window": "2020-2024"
-   },
-   "breakeven_pct": 52.83,
-   "edge_pts": 1.52,
-   "becomes_bet_bar_pts": 5.0,
-   "worst_line": null,
-   "becomes_bet_line": 43.0,
-   "at_bar_now": false,
-   "place_label": "WATCH",
-   "warning": null,
-   "lines": [
-    {
-     "label": "THE LINE",
-     "text": "LV@CLE UNDER 41.5 (-112) at BetMGM, pulled Tue 11/24 07:11 America/Phoenix."
-    },
-    {
-     "label": "WHAT IT MEANS",
-     "text": "The two teams must combine for 41 or fewer points."
-    },
-    {
-     "label": "OUR EDGE",
-     "text": "Historical record, not a probability: dome_team_outdoors_cold 54.4% over n=186 (2020-2024 window)."
-    },
-    {
-     "label": "WATCH",
-     "text": "Watch \u2014 not a bet at this price. Becomes a bet at LV@CLE UNDER 43 or better."
-    }
-   ]
-  },
-  {
-   "game_id": "2026_12_KC_BUF",
-   "matchup": "KC@BUF",
-   "home": "BUF",
-   "away": "KC",
-   "kickoff_display": "Thu 11/26 18:20",
-   "kickoff_phoenix": "2026-11-26T18:20:00-07:00",
-   "tag": "POSSIBLE BET",
-   "tag_rank": 2,
-   "tag_tier": "B",
-   "market": "spread",
-   "side": "KC",
-   "bet": "KC +3",
-   "line": 3.0,
-   "price": -118,
-   "book": "betmgm",
-   "estimate": {
-    "basis": "backtested cover rate",
-    "angle": "sandwich_game",
-    "weight": 0.75,
-    "pct": 55.14,
-    "n": 490,
+    "pct": 54.19,
+    "n": 182,
     "window": "2021-2025"
    },
-   "breakeven_pct": 49.28,
-   "edge_pts": 0.92,
+   "breakeven_pct": 51.22,
+   "edge_pts": 2.97,
    "becomes_bet_bar_pts": 5.0,
    "worst_line": null,
-   "becomes_bet_line": 3.5,
+   "becomes_bet_line": -5.5,
    "at_bar_now": false,
    "place_label": "WATCH",
    "warning": null,
    "lines": [
     {
      "label": "THE LINE",
-     "text": "KC +3 (-118) at BetMGM, pulled Tue 11/24 07:11 America/Phoenix."
+     "text": "HOU -6.5 (-105) at FanDuel, pulled Sun 11/29 07:09 America/Phoenix."
     },
     {
      "label": "WHAT IT MEANS",
-     "text": "Kansas City wins the bet if they win the game or lose by 2 or fewer. Lose by exactly 3 and the bet pushes: the stake comes back."
+     "text": "Houston must win by 7 or more. Win by 6 or less, or lose, and the bet loses."
     },
     {
      "label": "OUR EDGE",
-     "text": "Historical record, not a probability: sandwich_game 55.1% over n=490 (2021-2025 window)."
+     "text": "Historical record, not a probability: off_thursday 54.2% over n=182 (2021-2025 window)."
     },
     {
      "label": "WATCH",
-     "text": "Watch \u2014 not a bet at this price. Becomes a bet at KC +3.5 or better."
+     "text": "Watch \u2014 not a bet at this price. Becomes a bet at HOU -5.5 or better."
     }
    ]
   },
@@ -401,10 +248,10 @@
    "tag_tier": "B",
    "market": "spread",
    "side": "ATL",
-   "bet": "ATL +7",
-   "line": 7.0,
-   "price": -115,
-   "book": "betmgm",
+   "bet": "ATL +6.5",
+   "line": 6.5,
+   "price": 100,
+   "book": "draftkings",
    "estimate": {
     "basis": "backtested cover rate",
     "angle": "off_international",
@@ -414,21 +261,21 @@
     "window": "2020-2024"
    },
    "breakeven_pct": 50.0,
-   "edge_pts": -0.51,
+   "edge_pts": 2.94,
    "becomes_bet_bar_pts": 5.0,
    "worst_line": null,
-   "becomes_bet_line": 9.0,
+   "becomes_bet_line": 7.0,
    "at_bar_now": false,
    "place_label": "WATCH",
    "warning": null,
    "lines": [
     {
      "label": "THE LINE",
-     "text": "ATL +7 (-115) at BetMGM, pulled Tue 11/24 07:11 America/Phoenix."
+     "text": "ATL +6.5 (+100) at DraftKings, pulled Sun 11/29 07:09 America/Phoenix."
     },
     {
      "label": "WHAT IT MEANS",
-     "text": "Atlanta wins the bet if they win the game or lose by 6 or fewer. Lose by exactly 7 and the bet pushes: the stake comes back."
+     "text": "Atlanta wins the bet if they win the game or lose by 6 or fewer."
     },
     {
      "label": "OUR EDGE",
@@ -436,7 +283,160 @@
     },
     {
      "label": "WATCH",
-     "text": "No edge at this price. Watch \u2014 not a bet at this price. Becomes a bet at ATL +9 or better."
+     "text": "Watch \u2014 not a bet at this price. Becomes a bet at ATL +7 or better."
+    }
+   ]
+  },
+  {
+   "game_id": "2026_12_LV_CLE",
+   "matchup": "LV@CLE",
+   "home": "CLE",
+   "away": "LV",
+   "kickoff_display": "Sun 11/29 18:20",
+   "kickoff_phoenix": "2026-11-29T18:20:00-07:00",
+   "tag": "POSSIBLE BET",
+   "tag_rank": 8,
+   "tag_tier": "B",
+   "market": "total",
+   "side": "under",
+   "bet": "LV@CLE UNDER 38.5",
+   "line": 38.5,
+   "price": -106,
+   "book": "fanduel",
+   "estimate": {
+    "basis": "backtested cover rate",
+    "angle": "dome_team_outdoors_cold",
+    "weight": 0.5,
+    "pct": 54.35,
+    "n": 186,
+    "window": "2020-2024"
+   },
+   "breakeven_pct": 51.46,
+   "edge_pts": 2.89,
+   "becomes_bet_bar_pts": 5.0,
+   "worst_line": null,
+   "becomes_bet_line": 39.5,
+   "at_bar_now": false,
+   "place_label": "WATCH",
+   "warning": null,
+   "lines": [
+    {
+     "label": "THE LINE",
+     "text": "LV@CLE UNDER 38.5 (-106) at FanDuel, pulled Sun 11/29 07:09 America/Phoenix."
+    },
+    {
+     "label": "WHAT IT MEANS",
+     "text": "The two teams must combine for 38 or fewer points."
+    },
+    {
+     "label": "OUR EDGE",
+     "text": "Historical record, not a probability: dome_team_outdoors_cold 54.4% over n=186 (2020-2024 window)."
+    },
+    {
+     "label": "WATCH",
+     "text": "Watch \u2014 not a bet at this price. Becomes a bet at LV@CLE UNDER 39.5 or better."
+    }
+   ]
+  },
+  {
+   "game_id": "2026_12_SEA_SF",
+   "matchup": "SEA@SF",
+   "home": "SF",
+   "away": "SEA",
+   "kickoff_display": "Sun 11/29 14:25",
+   "kickoff_phoenix": "2026-11-29T14:25:00-07:00",
+   "tag": "POSSIBLE BET",
+   "tag_rank": 7,
+   "tag_tier": "B",
+   "market": "spread",
+   "side": "SEA",
+   "bet": "SEA -1.5",
+   "line": -1.5,
+   "price": -105,
+   "book": "fanduel",
+   "estimate": {
+    "basis": "backtested cover rate",
+    "angle": "off_international",
+    "weight": 0.5,
+    "pct": 52.94,
+    "n": 34,
+    "window": "2020-2024"
+   },
+   "breakeven_pct": 51.22,
+   "edge_pts": 1.72,
+   "becomes_bet_bar_pts": 5.0,
+   "worst_line": null,
+   "becomes_bet_line": 1.5,
+   "at_bar_now": false,
+   "place_label": "WATCH",
+   "warning": null,
+   "lines": [
+    {
+     "label": "THE LINE",
+     "text": "SEA -1.5 (-105) at FanDuel, pulled Sun 11/29 07:09 America/Phoenix."
+    },
+    {
+     "label": "WHAT IT MEANS",
+     "text": "Seattle must win by 2 or more. Win by 1 or less, or lose, and the bet loses."
+    },
+    {
+     "label": "OUR EDGE",
+     "text": "Historical record, not a probability: off_international 52.9% over n=34 (2020-2024 window)."
+    },
+    {
+     "label": "WATCH",
+     "text": "Watch \u2014 not a bet at this price. Becomes a bet at SEA +1.5 or better."
+    }
+   ]
+  },
+  {
+   "game_id": "2026_12_KC_BUF",
+   "matchup": "KC@BUF",
+   "home": "BUF",
+   "away": "KC",
+   "kickoff_display": "Thu 11/26 18:20",
+   "kickoff_phoenix": "2026-11-26T18:20:00-07:00",
+   "tag": "POSSIBLE BET",
+   "tag_rank": 2,
+   "tag_tier": "B",
+   "market": "spread",
+   "side": "KC",
+   "bet": null,
+   "line": null,
+   "price": null,
+   "book": null,
+   "estimate": {
+    "basis": "backtested cover rate",
+    "angle": "sandwich_game",
+    "weight": 0.75,
+    "pct": 55.14,
+    "n": 490,
+    "window": "2021-2025"
+   },
+   "breakeven_pct": null,
+   "edge_pts": null,
+   "becomes_bet_bar_pts": 5.0,
+   "worst_line": null,
+   "becomes_bet_line": null,
+   "at_bar_now": false,
+   "place_label": "WATCH",
+   "warning": null,
+   "lines": [
+    {
+     "label": "THE LINE",
+     "text": "No number is posted at a book we track yet."
+    },
+    {
+     "label": "WHAT IT MEANS",
+     "text": "Nothing to bet until a book we track posts a number."
+    },
+    {
+     "label": "OUR EDGE",
+     "text": "No price is quoted, so the breakeven and the edge cannot be stated."
+    },
+    {
+     "label": "WATCH",
+     "text": "Nothing to place yet."
     }
    ]
   }
@@ -449,21 +449,21 @@
  "id": "2026-W12",
  "season": 2026,
  "week": 12,
- "generated_at": "2026-11-24T07:37:25-07:00",
+ "generated_at": "2026-11-29T07:47:45-07:00",
  "timezone": "America/Phoenix",
  "odds_pull": {
   "succeeded": true,
-  "fetched_at": "2026-11-24T07:11:26-07:00",
-  "age_hours": 0.4,
+  "fetched_at": "2026-11-29T07:09:38-07:00",
+  "age_hours": 0.6,
   "stale": false,
-  "detail": "pull 2026-11-24_071126 America/Phoenix, 0.4 h old"
+  "detail": "pull 2026-11-29_070938 America/Phoenix, 0.6 h old"
  },
  "books": [
   "betmgm",
   "draftkings",
   "fanduel"
  ],
- "data_refresh": "ok 2026-11-24 07:37",
+ "data_refresh": "cached 2026-11-24 07:37",
  "rules": {
   "lean_cap_points": 1.5,
   "stale_after_hours": 36,
@@ -508,8 +508,8 @@
   "status": "ok",
   "detail": "12 game(s) with a kickoff forecast, 0 unknown, 4 indoor",
   "host": "api.open-meteo.com",
-  "fetched_at": "2026-11-24T07:37:20.831263-07:00",
-  "snapshot": "/sessions/rcw-01hhhp92asrrrm5axajpbbbb/mnt/NFL-Edge/data/weather/forecast_2026-11-24_073725.json",
+  "fetched_at": "2026-11-29T07:47:41.951748-07:00",
+  "snapshot": "/Users/quincypbu/NFL-Edge/data/weather/forecast_2026-11-29_074745.json",
   "counts": {
    "forecast": 12,
    "unknown": 0,
@@ -535,20 +535,20 @@
    "rule_a": true,
    "rule_b": true,
    "number_to_shop": {
-    "line": -1.5,
-    "price": 102,
+    "line": 3.0,
+    "price": -102,
     "book": "draftkings",
     "reachable_by": [
      "Q",
      "Mike",
      "Marques"
     ],
-    "consensus": -1.5,
+    "consensus": 3.0,
     "books_quoting": 3
    },
    "opener_consensus": -5.0,
-   "moved_toward_lean": -3.5,
-   "lean_remaining": 4.75,
+   "moved_toward_lean": -8.0,
+   "lean_remaining": 9.25,
    "angles_for": [
     {
      "name": "sandwich_game",
@@ -621,9 +621,9 @@
     }
    ],
    "angles_against": [],
-   "edge_pts": 5.64,
+   "edge_pts": 4.23,
    "interpretation": {
-    "bet": "Bet the Chargers to win by more than 1.5, not just to win: LAC -1.5 at +102 on DraftKings.",
+    "bet": "Bet the Chargers to cover, not to win: LAC +3 at -102 on DraftKings.",
     "band": "normal",
     "heading": "WHAT THIS MEANS",
     "what_this_means": [
@@ -633,11 +633,11 @@
      },
      {
       "label": "Movement",
-      "text": "The market has moved -3.5 AGAINST the Chargers since it opened (-5 -> -1.5), so the number on offer is better than the opener. The full 1.25 staleness budget is intact."
+      "text": "The market has moved -8 AGAINST the Chargers since it opened (-5 -> 3), so the number on offer is better than the opener. The full 1.25 staleness budget is intact."
      },
      {
       "label": "The number",
-      "text": "-1.5 at DraftKings is the best posted number and all 3 books quoting it sit on -1.5. Shopping further gains nothing."
+      "text": "3 at DraftKings is the best posted number and all 3 books quoting it sit on 3. Shopping further gains nothing."
      },
      {
       "label": "Who can bet it",
@@ -661,7 +661,7 @@
     "title": "What we knew about the game",
     "lines": [
      "NE at LAC, kickoff Sun 11/29 14:05 America/Phoenix. Roof: dome.",
-     "On the spread, the market opened at LAC -5 (consensus of the first odds pull carrying this game) and the best current number on the leaned side is LAC -1.5 (+102) at draftkings."
+     "On the spread, the market opened at LAC -5 (consensus of the first odds pull carrying this game) and the best current number on the leaned side is LAC +3 (-102) at draftkings."
     ]
    },
    {
@@ -699,7 +699,7 @@
     "title": "The line check",
     "lines": [
      "The line check protects against chasing a number the market has already taken. It compares two different things on purpose: the market's movement since the opener, measured in points of the line, against the strength score, used as a staleness budget. Once the number has moved toward the lean by as much as the score, the read counts as spent. That coupling is a named, unvalidated rule (references/interpretation.yaml, movement_rule).",
-     "spread: opener LAC -5 vs best now LAC -1.5 (+102) at draftkings; moved -3.5 toward LAC (negative = away), lean 1.25 -> pass (number not gone)."
+     "spread: opener LAC -5 vs best now LAC +3 (-102) at draftkings; moved -8 toward LAC (negative = away), lean 1.25 -> pass (number not gone)."
     ]
    },
    {
@@ -1183,14 +1183,14 @@
    "shadow_lean": {
     "spread": {
      "side": "LA",
-     "line": -2.5,
-     "price": -108,
-     "book": "betmgm",
+     "line": null,
+     "price": null,
+     "book": null,
      "tier": "D",
      "net_lean": 0.0,
      "forced_default": true,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": null
     },
     "total": null
    },
@@ -1220,7 +1220,7 @@
     "lat": 33.9535,
     "lon": -118.3392,
     "kickoff_utc": "2026-11-26T01:00:00+00:00",
-    "fetched_at": "2026-11-24T07:37:20.831263-07:00",
+    "fetched_at": "2026-11-29T07:47:41.951748-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
@@ -1717,14 +1717,14 @@
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open DET +2.5 (2026-11-19_07331) -> latest DET +2.5 (2026-11-24_07112); move +0 over 3 snapshot(s); key numbers crossed: none",
+      "move": "open DET +2.5 (2026-11-19_07331) -> latest DET +1.5 (2026-11-26_09202); move -1 over 4 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      },
      "total": {
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open over 54.5 (2026-11-19_07331) -> latest over 55.5 (2026-11-24_07112); move +1 over 3 snapshot(s); key numbers crossed: none",
+      "move": "open over 54.5 (2026-11-19_07331) -> latest over 56.5 (2026-11-26_09202); move +2 over 4 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      }
     }
@@ -1732,14 +1732,14 @@
    "shadow_lean": {
     "spread": {
      "side": "DET",
-     "line": 2.5,
-     "price": -105,
-     "book": "betmgm",
+     "line": null,
+     "price": null,
+     "book": null,
      "tier": "D",
      "net_lean": 0.0,
      "forced_default": true,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": null
     },
     "total": null
    },
@@ -1769,23 +1769,23 @@
     "lat": 42.34,
     "lon": -83.0456,
     "kickoff_utc": "2026-11-26T18:00:00+00:00",
-    "fetched_at": "2026-11-24T07:37:20.831263-07:00",
+    "fetched_at": "2026-11-29T07:47:41.951748-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
     "spread": {
      "market": "spreads",
      "side": "DET",
-     "snapshots": 3,
+     "snapshots": 4,
      "open": 2.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 2.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 1.5,
+     "latest_at": "2026-11-26_092027 America/Phoenix",
      "latest_books": 3,
      "open_price": -4,
-     "latest_price": -106,
-     "move": 0.0,
+     "latest_price": -112,
+     "move": -1.0,
      "toward_lean": null,
      "direction": null,
      "key_crossed": []
@@ -1793,16 +1793,16 @@
     "total": {
      "market": "totals",
      "side": "over",
-     "snapshots": 3,
+     "snapshots": 4,
      "open": 54.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 55.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 56.5,
+     "latest_at": "2026-11-26_092027 America/Phoenix",
      "latest_books": 3,
      "open_price": -115,
-     "latest_price": -105,
-     "move": 1.0,
+     "latest_price": -106,
+     "move": 2.0,
      "toward_lean": null,
      "direction": null,
      "key_crossed": []
@@ -2264,14 +2264,14 @@
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open DAL -8 (2026-11-19_07331) -> latest DAL -8.5 (2026-11-24_07112); move -0.5 over 3 snapshot(s); key numbers crossed: none",
+      "move": "open DAL -8 (2026-11-19_07331) -> latest DAL -8.5 (2026-11-26_09202); move -0.5 over 4 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      },
      "total": {
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open over 47.5 (2026-11-19_07331) -> latest over 48 (2026-11-24_07112); move +0.5 over 3 snapshot(s); key numbers crossed: none",
+      "move": "open over 47.5 (2026-11-19_07331) -> latest over 49 (2026-11-26_09202); move +1.5 over 4 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      }
     }
@@ -2279,14 +2279,14 @@
    "shadow_lean": {
     "spread": {
      "side": "DAL",
-     "line": -8.5,
-     "price": -108,
-     "book": "betmgm",
+     "line": null,
+     "price": null,
+     "book": null,
      "tier": "D",
      "net_lean": 0.0,
      "forced_default": true,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": null
     },
     "total": null
    },
@@ -2306,10 +2306,10 @@
     "status": "forecast",
     "badge": null,
     "detail": null,
-    "wind_mph": 5.5,
-    "wind_max_3h_mph": 6.1,
-    "gust_mph": 8.5,
-    "temp_f": 56.0,
+    "wind_mph": 10.8,
+    "wind_max_3h_mph": 11.2,
+    "gust_mph": 17.7,
+    "temp_f": 54.4,
     "precip_in_3h": 0.0,
     "kickoff_hour_utc": "2026-11-26T21:00:00+00:00",
     "hours": [
@@ -2324,22 +2324,22 @@
     "lat": 32.7473,
     "lon": -97.0945,
     "kickoff_utc": "2026-11-26T21:30:00+00:00",
-    "fetched_at": "2026-11-24T07:37:20.831263-07:00",
+    "fetched_at": "2026-11-29T07:47:41.951748-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
     "spread": {
      "market": "spreads",
      "side": "DAL",
-     "snapshots": 3,
+     "snapshots": 4,
      "open": -8.0,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
      "latest": -8.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest_at": "2026-11-26_092027 America/Phoenix",
      "latest_books": 3,
      "open_price": -115,
-     "latest_price": -110,
+     "latest_price": -106,
      "move": -0.5,
      "toward_lean": null,
      "direction": null,
@@ -2348,16 +2348,16 @@
     "total": {
      "market": "totals",
      "side": "over",
-     "snapshots": 3,
+     "snapshots": 4,
      "open": 47.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 48.0,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 49.0,
+     "latest_at": "2026-11-26_092027 America/Phoenix",
      "latest_books": 3,
      "open_price": -107,
-     "latest_price": -108,
-     "move": 0.5,
+     "latest_price": -113,
+     "move": 1.5,
      "toward_lean": null,
      "direction": null,
      "key_crossed": []
@@ -2379,21 +2379,11 @@
     "watch_same_way": 0,
     "survivors_against": 0,
     "rule_a": false,
-    "rule_b": true,
-    "number_to_shop": {
-     "line": 3.0,
-     "price": -118,
-     "book": "betmgm",
-     "reachable_by": [
-      "Q",
-      "Marques"
-     ],
-     "consensus": 3.0,
-     "books_quoting": 3
-    },
-    "opener_consensus": 3.0,
-    "moved_toward_lean": 0.0,
-    "lean_remaining": 0.75,
+    "rule_b": null,
+    "number_to_shop": null,
+    "opener_consensus": null,
+    "moved_toward_lean": null,
+    "lean_remaining": null,
     "angles_for": [
      {
       "name": "sandwich_game",
@@ -2443,7 +2433,7 @@
      }
     ],
     "angles_against": [],
-    "edge_pts": 0.92
+    "edge_pts": null
    },
    "total": {
     "lean_side": null,
@@ -2922,15 +2912,15 @@
      "spread": {
       "net": "sum of fired weights: KC 0.75; net 0.75 toward KC; cap +/-1.5 -> lean KC 0.75",
       "rule_a": "survivors same direction: 1 of 2 needed (or 1 survivor + 1 watch); watch same direction: 0 counted (1 below floor - not counted); survivors against: 0 -> fail",
-      "rule_b": "opener KC +3 vs best now KC +3 (-118) at betmgm; moved +0 toward KC (negative = away), lean 0.75 -> pass (number not gone)",
-      "move": "open KC +3 (2026-11-19_07331) -> latest KC +3 (2026-11-24_07112); move +0 over 3 snapshot(s); flat (+0); key numbers crossed: none",
+      "rule_b": "no line posted yet",
+      "move": "open KC +3 (2026-11-19_07331) -> latest KC +3 (2026-11-26_09202); move +0 over 4 snapshot(s); flat (+0); key numbers crossed: none",
       "verdict": "not enough angles (1 survivor, 0 watch same way; 1 watch below floor - not counted)"
      },
      "total": {
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open over 50.5 (2026-11-19_07331) -> latest over 47.5 (2026-11-24_07112); move -3 over 3 snapshot(s); key numbers crossed: none",
+      "move": "open over 50.5 (2026-11-19_07331) -> latest over 45.5 (2026-11-26_09202); move -5 over 4 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      }
     }
@@ -2938,14 +2928,14 @@
    "shadow_lean": {
     "spread": {
      "side": "KC",
-     "line": 3.0,
-     "price": -118,
-     "book": "betmgm",
+     "line": null,
+     "price": null,
+     "book": null,
      "tier": "B",
      "net_lean": 0.75,
      "forced_default": false,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": null
     },
     "total": null
    },
@@ -2965,11 +2955,11 @@
     "status": "forecast",
     "badge": null,
     "detail": null,
-    "wind_mph": 17.5,
-    "wind_max_3h_mph": 17.5,
-    "gust_mph": 34.2,
-    "temp_f": 36.5,
-    "precip_in_3h": 0.04,
+    "wind_mph": 13.8,
+    "wind_max_3h_mph": 15.0,
+    "gust_mph": 40.5,
+    "temp_f": 33.5,
+    "precip_in_3h": 1.0,
     "kickoff_hour_utc": "2026-11-27T01:00:00+00:00",
     "hours": [
      "2026-11-27T01:00:00+00:00",
@@ -2983,22 +2973,22 @@
     "lat": 42.7738,
     "lon": -78.787,
     "kickoff_utc": "2026-11-27T01:20:00+00:00",
-    "fetched_at": "2026-11-24T07:37:20.831263-07:00",
+    "fetched_at": "2026-11-29T07:47:41.951748-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
     "spread": {
      "market": "spreads",
      "side": "KC",
-     "snapshots": 3,
+     "snapshots": 4,
      "open": 3.0,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
      "latest": 3.0,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest_at": "2026-11-26_092027 America/Phoenix",
      "latest_books": 3,
      "open_price": -115,
-     "latest_price": -118,
+     "latest_price": -115,
      "move": 0.0,
      "toward_lean": 0.0,
      "direction": "flat",
@@ -3007,16 +2997,16 @@
     "total": {
      "market": "totals",
      "side": "over",
-     "snapshots": 3,
+     "snapshots": 4,
      "open": 50.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 47.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 45.5,
+     "latest_at": "2026-11-26_092027 America/Phoenix",
      "latest_books": 3,
      "open_price": -110,
-     "latest_price": -110,
-     "move": -3.0,
+     "latest_price": -113,
+     "move": -5.0,
      "toward_lean": null,
      "direction": null,
      "key_crossed": []
@@ -3478,14 +3468,14 @@
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open PIT +1.5 (2026-11-19_07331) -> latest PIT +3 (2026-11-24_07112); move +1.5 over 3 snapshot(s); key numbers crossed: 3.0",
+      "move": "open PIT +1.5 (2026-11-19_07331) -> latest PIT +4.5 (2026-11-26_09202); move +3 over 4 snapshot(s); key numbers crossed: 3.0",
       "verdict": "no lean"
      },
      "total": {
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open over 40.5 (2026-11-19_07331) -> latest over 37.5 (2026-11-24_07112); move -3 over 3 snapshot(s); key numbers crossed: none",
+      "move": "open over 40.5 (2026-11-19_07331) -> latest over 36.5 (2026-11-26_09202); move -4 over 4 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      }
     }
@@ -3493,14 +3483,14 @@
    "shadow_lean": {
     "spread": {
      "side": "PIT",
-     "line": 3.0,
-     "price": -115,
-     "book": "draftkings",
+     "line": null,
+     "price": null,
+     "book": null,
      "tier": "D",
      "net_lean": 0.0,
      "forced_default": true,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": null
     },
     "total": null
    },
@@ -3520,11 +3510,11 @@
     "status": "forecast",
     "badge": null,
     "detail": null,
-    "wind_mph": 14.7,
-    "wind_max_3h_mph": 14.7,
-    "gust_mph": 32.4,
-    "temp_f": 36.3,
-    "precip_in_3h": 0.01,
+    "wind_mph": 12.8,
+    "wind_max_3h_mph": 12.8,
+    "gust_mph": 30.9,
+    "temp_f": 38.0,
+    "precip_in_3h": 0.03,
     "kickoff_hour_utc": "2026-11-27T20:00:00+00:00",
     "hours": [
      "2026-11-27T20:00:00+00:00",
@@ -3538,23 +3528,23 @@
     "lat": 40.4468,
     "lon": -80.0158,
     "kickoff_utc": "2026-11-27T20:00:00+00:00",
-    "fetched_at": "2026-11-24T07:37:20.831263-07:00",
+    "fetched_at": "2026-11-29T07:47:41.951748-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
     "spread": {
      "market": "spreads",
      "side": "PIT",
-     "snapshots": 3,
+     "snapshots": 4,
      "open": 1.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 3.0,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 4.5,
+     "latest_at": "2026-11-26_092027 America/Phoenix",
      "latest_books": 3,
      "open_price": -110,
-     "latest_price": -115,
-     "move": 1.5,
+     "latest_price": -110,
+     "move": 3.0,
      "toward_lean": null,
      "direction": null,
      "key_crossed": [
@@ -3564,16 +3554,16 @@
     "total": {
      "market": "totals",
      "side": "over",
-     "snapshots": 3,
+     "snapshots": 4,
      "open": 40.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 37.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 36.5,
+     "latest_at": "2026-11-26_092027 America/Phoenix",
      "latest_books": 3,
      "open_price": -109,
-     "latest_price": -110,
-     "move": -3.0,
+     "latest_price": -114,
+     "move": -4.0,
      "toward_lean": null,
      "direction": null,
      "key_crossed": []
@@ -3595,21 +3585,22 @@
     "watch_same_way": 0,
     "survivors_against": 0,
     "rule_a": false,
-    "rule_b": true,
+    "rule_b": false,
     "number_to_shop": {
-     "line": 7.0,
-     "price": -115,
-     "book": "betmgm",
+     "line": 6.5,
+     "price": 100,
+     "book": "draftkings",
      "reachable_by": [
       "Q",
+      "Mike",
       "Marques"
      ],
-     "consensus": 7.0,
+     "consensus": 6.5,
      "books_quoting": 3
     },
     "opener_consensus": 7.0,
-    "moved_toward_lean": 0.0,
-    "lean_remaining": 0.5,
+    "moved_toward_lean": 0.5,
+    "lean_remaining": 0.0,
     "angles_for": [
      {
       "name": "off_international",
@@ -3659,7 +3650,7 @@
      }
     ],
     "angles_against": [],
-    "edge_pts": -0.51
+    "edge_pts": 2.94
    },
    "total": {
     "lean_side": null,
@@ -4138,15 +4129,15 @@
      "spread": {
       "net": "sum of fired weights: ATL 0.5; net 0.5 toward ATL; cap +/-1.5 -> lean ATL 0.5",
       "rule_a": "survivors same direction: 1 of 2 needed (or 1 survivor + 1 watch); watch same direction: 0 counted (1 below floor - not counted); survivors against: 0 -> fail",
-      "rule_b": "opener ATL +7 vs best now ATL +7 (-115) at betmgm; moved +0 toward ATL (negative = away), lean 0.5 -> pass (number not gone)",
-      "move": "open ATL +7 (2026-11-19_07331) -> latest ATL +7 (2026-11-24_07112); move +0 over 3 snapshot(s); flat (+0); key numbers crossed: none",
+      "rule_b": "opener ATL +7 vs best now ATL +6.5 (+100) at draftkings; moved +0.5 toward ATL (negative = away), lean 0.5 -> fail (number gone)",
+      "move": "open ATL +7 (2026-11-19_07331) -> latest ATL +6.5 (2026-11-29_07093); move -0.5 over 5 snapshot(s); toward lean (+0.5); key numbers crossed: 7.0",
       "verdict": "not enough angles (1 survivor, 0 watch same way; 1 watch below floor - not counted)"
      },
      "total": {
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open over 42.5 (2026-11-19_07331) -> latest over 42.5 (2026-11-24_07112); move +0 over 3 snapshot(s); key numbers crossed: none",
+      "move": "open over 42.5 (2026-11-19_07331) -> latest over 41.5 (2026-11-29_07093); move -1 over 5 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      }
     }
@@ -4154,14 +4145,14 @@
    "shadow_lean": {
     "spread": {
      "side": "ATL",
-     "line": 7.0,
-     "price": -115,
-     "book": "betmgm",
+     "line": 6.5,
+     "price": 100,
+     "book": "draftkings",
      "tier": "B",
      "net_lean": 0.5,
      "forced_default": false,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": "2026-11-29T07:09:38-07:00"
     },
     "total": null
    },
@@ -4191,40 +4182,42 @@
     "lat": 44.9736,
     "lon": -93.2575,
     "kickoff_utc": "2026-11-29T18:00:00+00:00",
-    "fetched_at": "2026-11-24T07:37:20.831263-07:00",
+    "fetched_at": "2026-11-29T07:47:41.951748-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
     "spread": {
      "market": "spreads",
      "side": "ATL",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": 7.0,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 7.0,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 6.5,
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -110,
-     "latest_price": -115,
-     "move": 0.0,
-     "toward_lean": 0.0,
-     "direction": "flat",
-     "key_crossed": []
+     "latest_price": -105,
+     "move": -0.5,
+     "toward_lean": 0.5,
+     "direction": "toward lean",
+     "key_crossed": [
+      7.0
+     ]
     },
     "total": {
      "market": "totals",
      "side": "over",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": 42.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 42.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 41.5,
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -110,
      "latest_price": -108,
-     "move": 0.0,
+     "move": -1.0,
      "toward_lean": null,
      "direction": null,
      "key_crossed": []
@@ -4246,21 +4239,22 @@
     "watch_same_way": 0,
     "survivors_against": 0,
     "rule_a": false,
-    "rule_b": false,
+    "rule_b": true,
     "number_to_shop": {
-     "line": -7.0,
-     "price": -102,
-     "book": "betmgm",
+     "line": -6.5,
+     "price": -105,
+     "book": "fanduel",
      "reachable_by": [
       "Q",
+      "Mike",
       "Marques"
      ],
      "consensus": -6.5,
      "books_quoting": 3
     },
     "opener_consensus": -6.25,
-    "moved_toward_lean": 0.75,
-    "lean_remaining": -0.25,
+    "moved_toward_lean": 0.25,
+    "lean_remaining": 0.25,
     "angles_for": [
      {
       "name": "off_thursday",
@@ -4287,7 +4281,7 @@
      }
     ],
     "angles_against": [],
-    "edge_pts": 3.45
+    "edge_pts": 2.97
    },
    "total": {
     "lean_side": null,
@@ -4743,15 +4737,15 @@
      "spread": {
       "net": "sum of fired weights: HOU 0.5; net 0.5 toward HOU; cap +/-1.5 -> lean HOU 0.5",
       "rule_a": "survivors same direction: 1 of 2 needed (or 1 survivor + 1 watch); watch same direction: 0 counted; survivors against: 0 -> fail",
-      "rule_b": "opener HOU -6.25 vs best now HOU -7 (-102) at betmgm; moved +0.75 toward HOU (negative = away), lean 0.5 -> fail (number gone)",
-      "move": "open HOU -6.25 (2026-11-19_07331) -> latest HOU -6.5 (2026-11-24_07112); move -0.25 over 3 snapshot(s); toward lean (+0.25); key numbers crossed: none",
+      "rule_b": "opener HOU -6.25 vs best now HOU -6.5 (-105) at fanduel; moved +0.25 toward HOU (negative = away), lean 0.5 -> pass (number not gone)",
+      "move": "open HOU -6.25 (2026-11-19_07331) -> latest HOU -6.5 (2026-11-29_07093); move -0.25 over 5 snapshot(s); toward lean (+0.25); key numbers crossed: none",
       "verdict": "not enough angles (1 survivor, 0 watch same way)"
      },
      "total": {
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open over 44 (2026-11-19_07331) -> latest over 46.5 (2026-11-24_07112); move +2.5 over 3 snapshot(s); key numbers crossed: none",
+      "move": "open over 44 (2026-11-19_07331) -> latest over 47.5 (2026-11-29_07093); move +3.5 over 5 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      }
     }
@@ -4759,26 +4753,26 @@
    "shadow_lean": {
     "spread": {
      "side": "HOU",
-     "line": -7.0,
-     "price": -102,
-     "book": "betmgm",
+     "line": -6.5,
+     "price": -105,
+     "book": "fanduel",
      "tier": "B",
      "net_lean": 0.5,
      "forced_default": false,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": "2026-11-29T07:09:38-07:00"
     },
     "total": null
    },
    "tag": "POSSIBLE BET",
-   "tag_rank": 8,
+   "tag_rank": 5,
    "tag_reason": "Survivor lean HOU, rule (a) not met: 1 of 2",
    "tag_market": "spread",
    "tag_tier": "B",
    "tag_keys": {
     "net_survivor_weight": 0.5,
     "survivor_angles_fired": 1,
-    "price_edge": -0.5,
+    "price_edge": 0.0,
     "kickoff": "2026-11-29T11:00:00-07:00"
    },
    "tag_priced_out": null,
@@ -4786,11 +4780,11 @@
     "status": "forecast",
     "badge": null,
     "detail": null,
-    "wind_mph": 9.1,
-    "wind_max_3h_mph": 9.1,
-    "gust_mph": 11.4,
-    "temp_f": 77.2,
-    "precip_in_3h": 0.01,
+    "wind_mph": 17.5,
+    "wind_max_3h_mph": 18.7,
+    "gust_mph": 31.5,
+    "temp_f": 66.3,
+    "precip_in_3h": 0.0,
     "kickoff_hour_utc": "2026-11-29T18:00:00+00:00",
     "hours": [
      "2026-11-29T18:00:00+00:00",
@@ -4804,22 +4798,22 @@
     "lat": 29.6847,
     "lon": -95.4107,
     "kickoff_utc": "2026-11-29T18:00:00+00:00",
-    "fetched_at": "2026-11-24T07:37:20.831263-07:00",
+    "fetched_at": "2026-11-29T07:47:41.951748-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
     "spread": {
      "market": "spreads",
      "side": "HOU",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": -6.25,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
      "latest": -6.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -108,
-     "latest_price": -115,
+     "latest_price": -108,
      "move": -0.25,
      "toward_lean": 0.25,
      "direction": "toward lean",
@@ -4828,16 +4822,16 @@
     "total": {
      "market": "totals",
      "side": "over",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": 44.0,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 46.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 47.5,
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -115,
-     "latest_price": -110,
-     "move": 2.5,
+     "latest_price": -105,
+     "move": 3.5,
      "toward_lean": null,
      "direction": null,
      "key_crossed": []
@@ -4862,14 +4856,14 @@
     "rule_b": false,
     "number_to_shop": {
      "line": 9.5,
-     "price": 100,
+     "price": -105,
      "book": "fanduel",
      "reachable_by": [
       "Q",
       "Mike",
       "Marques"
      ],
-     "consensus": 10.0,
+     "consensus": 9.5,
      "books_quoting": 3
     },
     "opener_consensus": 10.25,
@@ -4901,7 +4895,7 @@
      }
     ],
     "angles_against": [],
-    "edge_pts": 5.14
+    "edge_pts": 3.92
    },
    "total": {
     "lean_side": "under",
@@ -4913,20 +4907,20 @@
     "rule_a": false,
     "rule_b": false,
     "number_to_shop": {
-     "line": 50.5,
-     "price": -110,
-     "book": "fanduel",
+     "line": 48.5,
+     "price": -113,
+     "book": "draftkings",
      "reachable_by": [
       "Q",
       "Mike",
       "Marques"
      ],
-     "consensus": 50.5,
+     "consensus": 48.5,
      "books_quoting": 3
     },
     "opener_consensus": 52.5,
-    "moved_toward_lean": 2.0,
-    "lean_remaining": -1.5,
+    "moved_toward_lean": 4.0,
+    "lean_remaining": -3.5,
     "angles_for": [
      {
       "name": "dome_team_outdoors_cold",
@@ -4953,7 +4947,7 @@
      }
     ],
     "angles_against": [],
-    "edge_pts": 1.97
+    "edge_pts": 1.3
    },
    "angles_fired": [
     {
@@ -5415,15 +5409,15 @@
      "spread": {
       "net": "sum of fired weights: NO 0.75; net 0.75 toward NO; cap +/-1.5 -> lean NO 0.75",
       "rule_a": "survivors same direction: 1 of 2 needed (or 1 survivor + 1 watch); watch same direction: 0 counted; survivors against: 0 -> fail",
-      "rule_b": "opener NO +10.25 vs best now NO +9.5 (+100) at fanduel; moved +0.75 toward NO (negative = away), lean 0.75 -> fail (number gone)",
-      "move": "open NO +10.25 (2026-11-19_07331) -> latest NO +10 (2026-11-24_07112); move -0.25 over 3 snapshot(s); toward lean (+0.25); key numbers crossed: none",
+      "rule_b": "opener NO +10.25 vs best now NO +9.5 (-105) at fanduel; moved +0.75 toward NO (negative = away), lean 0.75 -> fail (number gone)",
+      "move": "open NO +10.25 (2026-11-19_07331) -> latest NO +9.5 (2026-11-29_07093); move -0.75 over 5 snapshot(s); toward lean (+0.75); key numbers crossed: none",
       "verdict": "not enough angles (1 survivor, 0 watch same way)"
      },
      "total": {
       "net": "sum of fired weights: under 0.5; net 0.5 toward under; cap +/-1.5 -> lean under 0.5",
       "rule_a": "survivors same direction: 1 of 2 needed (or 1 survivor + 1 watch); watch same direction: 0 counted; survivors against: 0 -> fail",
-      "rule_b": "opener under 52.5 vs best now under 50.5 (-110) at fanduel; moved +2 toward under (negative = away), lean 0.5 -> fail (number gone)",
-      "move": "open under 52.5 (2026-11-19_07331) -> latest under 50.5 (2026-11-24_07112); move -2 over 3 snapshot(s); toward lean (+2); key numbers crossed: none",
+      "rule_b": "opener under 52.5 vs best now under 48.5 (-113) at draftkings; moved +4 toward under (negative = away), lean 0.5 -> fail (number gone)",
+      "move": "open under 52.5 (2026-11-19_07331) -> latest under 48.5 (2026-11-29_07093); move -4 over 5 snapshot(s); toward lean (+4); key numbers crossed: none",
       "verdict": "not enough angles (1 survivor, 0 watch same way)"
      }
     }
@@ -5432,24 +5426,24 @@
     "spread": {
      "side": "NO",
      "line": 9.5,
-     "price": 100,
+     "price": -105,
      "book": "fanduel",
      "tier": "B",
      "net_lean": 0.75,
      "forced_default": false,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": "2026-11-29T07:09:38-07:00"
     },
     "total": {
      "side": "under",
-     "line": 50.5,
-     "price": -110,
-     "book": "fanduel",
+     "line": 48.5,
+     "price": -113,
+     "book": "draftkings",
      "tier": "B",
      "net_lean": 0.5,
      "forced_default": false,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": "2026-11-29T07:09:38-07:00"
     }
    },
    "tag": "POSSIBLE BET",
@@ -5460,7 +5454,7 @@
    "tag_keys": {
     "net_survivor_weight": 0.75,
     "survivor_angles_fired": 1,
-    "price_edge": -0.5,
+    "price_edge": 0.0,
     "kickoff": "2026-11-29T11:00:00-07:00"
    },
    "tag_priced_out": null,
@@ -5468,11 +5462,11 @@
     "status": "forecast",
     "badge": null,
     "detail": null,
-    "wind_mph": 9.7,
-    "wind_max_3h_mph": 9.7,
-    "gust_mph": 17.2,
-    "temp_f": 55.4,
-    "precip_in_3h": 0.0,
+    "wind_mph": 10.7,
+    "wind_max_3h_mph": 14.0,
+    "gust_mph": 30.6,
+    "temp_f": 49.8,
+    "precip_in_3h": 0.18,
     "kickoff_hour_utc": "2026-11-29T18:00:00+00:00",
     "hours": [
      "2026-11-29T18:00:00+00:00",
@@ -5486,41 +5480,41 @@
     "lat": 39.0954,
     "lon": -84.516,
     "kickoff_utc": "2026-11-29T18:00:00+00:00",
-    "fetched_at": "2026-11-24T07:37:20.831263-07:00",
+    "fetched_at": "2026-11-29T07:47:41.951748-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
     "spread": {
      "market": "spreads",
      "side": "NO",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": 10.25,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 10.0,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 9.5,
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -115,
-     "latest_price": -110,
-     "move": -0.25,
-     "toward_lean": 0.25,
+     "latest_price": -105,
+     "move": -0.75,
+     "toward_lean": 0.75,
      "direction": "toward lean",
      "key_crossed": []
     },
     "total": {
      "market": "totals",
      "side": "under",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": 52.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 50.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 48.5,
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -5,
-     "latest_price": -110,
-     "move": -2.0,
-     "toward_lean": 2.0,
+     "latest_price": -113,
+     "move": -4.0,
+     "toward_lean": 4.0,
      "direction": "toward lean",
      "key_crossed": []
     }
@@ -5543,20 +5537,20 @@
     "rule_a": false,
     "rule_b": true,
     "number_to_shop": {
-     "line": 6.5,
-     "price": -104,
+     "line": 4.5,
+     "price": -103,
      "book": "draftkings",
      "reachable_by": [
       "Q",
       "Mike",
       "Marques"
      ],
-     "consensus": 6.5,
+     "consensus": 4.5,
      "books_quoting": 3
     },
     "opener_consensus": 4.0,
-    "moved_toward_lean": -2.5,
-    "lean_remaining": 3.0,
+    "moved_toward_lean": -0.5,
+    "lean_remaining": 1.0,
     "angles_for": [
      {
       "name": "off_thursday",
@@ -5583,7 +5577,7 @@
      }
     ],
     "angles_against": [],
-    "edge_pts": 3.21
+    "edge_pts": 3.45
    },
    "total": {
     "lean_side": null,
@@ -6039,15 +6033,15 @@
      "spread": {
       "net": "sum of fired weights: IND 0.5; net 0.5 toward IND; cap +/-1.5 -> lean IND 0.5",
       "rule_a": "survivors same direction: 1 of 2 needed (or 1 survivor + 1 watch); watch same direction: 0 counted; survivors against: 0 -> fail",
-      "rule_b": "opener IND +4 vs best now IND +6.5 (-104) at draftkings; moved -2.5 toward IND (negative = away), lean 0.5 -> pass (number not gone)",
-      "move": "open IND +4 (2026-11-19_07331) -> latest IND +6.5 (2026-11-24_07112); move +2.5 over 3 snapshot(s); against lean (-2.5); key numbers crossed: none",
+      "rule_b": "opener IND +4 vs best now IND +4.5 (-103) at draftkings; moved -0.5 toward IND (negative = away), lean 0.5 -> pass (number not gone)",
+      "move": "open IND +4 (2026-11-19_07331) -> latest IND +4.5 (2026-11-29_07093); move +0.5 over 5 snapshot(s); against lean (-0.5); key numbers crossed: none",
       "verdict": "not enough angles (1 survivor, 0 watch same way)"
      },
      "total": {
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open over 44.5 (2026-11-19_07331) -> latest over 41.5 (2026-11-24_07112); move -3 over 3 snapshot(s); key numbers crossed: none",
+      "move": "open over 44.5 (2026-11-19_07331) -> latest over 41.5 (2026-11-29_07093); move -3 over 5 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      }
     }
@@ -6055,19 +6049,19 @@
    "shadow_lean": {
     "spread": {
      "side": "IND",
-     "line": 6.5,
-     "price": -104,
+     "line": 4.5,
+     "price": -103,
      "book": "draftkings",
      "tier": "B",
      "net_lean": 0.5,
      "forced_default": false,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": "2026-11-29T07:09:38-07:00"
     },
     "total": null
    },
    "tag": "POSSIBLE BET",
-   "tag_rank": 5,
+   "tag_rank": 6,
    "tag_reason": "Survivor lean IND, rule (a) not met: 1 of 2",
    "tag_market": "spread",
    "tag_tier": "B",
@@ -6082,11 +6076,11 @@
     "status": "forecast",
     "badge": null,
     "detail": null,
-    "wind_mph": 9.2,
-    "wind_max_3h_mph": 9.2,
-    "gust_mph": 17.2,
-    "temp_f": 51.7,
-    "precip_in_3h": 0.0,
+    "wind_mph": 7.5,
+    "wind_max_3h_mph": 7.5,
+    "gust_mph": 20.8,
+    "temp_f": 48.1,
+    "precip_in_3h": 0.78,
     "kickoff_hour_utc": "2026-11-29T18:00:00+00:00",
     "hours": [
      "2026-11-29T18:00:00+00:00",
@@ -6100,39 +6094,39 @@
     "lat": 39.7601,
     "lon": -86.1639,
     "kickoff_utc": "2026-11-29T18:00:00+00:00",
-    "fetched_at": "2026-11-24T07:37:20.831263-07:00",
+    "fetched_at": "2026-11-29T07:47:41.951748-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
     "spread": {
      "market": "spreads",
      "side": "IND",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": 4.0,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 6.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 4.5,
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -108,
-     "latest_price": -105,
-     "move": 2.5,
-     "toward_lean": -2.5,
+     "latest_price": -108,
+     "move": 0.5,
+     "toward_lean": -0.5,
      "direction": "against lean",
      "key_crossed": []
     },
     "total": {
      "market": "totals",
      "side": "over",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": 44.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
      "latest": 41.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -105,
-     "latest_price": -108,
+     "latest_price": -110,
      "move": -3.0,
      "toward_lean": null,
      "direction": null,
@@ -6595,14 +6589,14 @@
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open MIA +3 (2026-11-19_07331) -> latest MIA +3.5 (2026-11-24_07112); move +0.5 over 3 snapshot(s); key numbers crossed: 3.0",
+      "move": "open MIA +3 (2026-11-19_07331) -> latest MIA +6 (2026-11-29_07093); move +3 over 5 snapshot(s); key numbers crossed: 3.0",
       "verdict": "no lean"
      },
      "total": {
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open over 41.5 (2026-11-19_07331) -> latest over 40.5 (2026-11-24_07112); move -1 over 3 snapshot(s); key numbers crossed: none",
+      "move": "open over 41.5 (2026-11-19_07331) -> latest over 40 (2026-11-29_07093); move -1.5 over 5 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      }
     }
@@ -6610,14 +6604,14 @@
    "shadow_lean": {
     "spread": {
      "side": "MIA",
-     "line": 3.5,
-     "price": 100,
-     "book": "fanduel",
+     "line": 6.0,
+     "price": -110,
+     "book": "betmgm",
      "tier": "D",
      "net_lean": 0.0,
      "forced_default": true,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": "2026-11-29T07:09:38-07:00"
     },
     "total": null
    },
@@ -6637,11 +6631,11 @@
     "status": "forecast",
     "badge": null,
     "detail": null,
-    "wind_mph": 8.1,
-    "wind_max_3h_mph": 9.6,
-    "gust_mph": 12.3,
-    "temp_f": 73.2,
-    "precip_in_3h": 0.03,
+    "wind_mph": 5.6,
+    "wind_max_3h_mph": 5.6,
+    "gust_mph": 10.1,
+    "temp_f": 76.9,
+    "precip_in_3h": 0.0,
     "kickoff_hour_utc": "2026-11-29T18:00:00+00:00",
     "hours": [
      "2026-11-29T18:00:00+00:00",
@@ -6655,23 +6649,23 @@
     "lat": 25.958,
     "lon": -80.2389,
     "kickoff_utc": "2026-11-29T18:00:00+00:00",
-    "fetched_at": "2026-11-24T07:37:20.831263-07:00",
+    "fetched_at": "2026-11-29T07:47:41.951748-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
     "spread": {
      "market": "spreads",
      "side": "MIA",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": 3.0,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 3.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 6.0,
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -5,
-     "latest_price": -103,
-     "move": 0.5,
+     "latest_price": -110,
+     "move": 3.0,
      "toward_lean": null,
      "direction": null,
      "key_crossed": [
@@ -6681,16 +6675,16 @@
     "total": {
      "market": "totals",
      "side": "over",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": 41.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 40.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 40.0,
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -112,
-     "latest_price": -110,
-     "move": -1.0,
+     "latest_price": -105,
+     "move": -1.5,
      "toward_lean": null,
      "direction": null,
      "key_crossed": []
@@ -7152,14 +7146,14 @@
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open JAX -14.5 (2026-11-19_07331) -> latest JAX -14.5 (2026-11-24_07112); move +0 over 3 snapshot(s); key numbers crossed: none",
+      "move": "open JAX -14.5 (2026-11-19_07331) -> latest JAX -13.5 (2026-11-29_07093); move +1 over 5 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      },
      "total": {
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open over 47.5 (2026-11-19_07331) -> latest over 47.5 (2026-11-24_07112); move +0 over 3 snapshot(s); key numbers crossed: none",
+      "move": "open over 47.5 (2026-11-19_07331) -> latest over 47.5 (2026-11-29_07093); move +0 over 5 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      }
     }
@@ -7167,14 +7161,14 @@
    "shadow_lean": {
     "spread": {
      "side": "JAX",
-     "line": -14.5,
-     "price": -104,
+     "line": -13.5,
+     "price": -115,
      "book": "draftkings",
      "tier": "D",
      "net_lean": 0.0,
      "forced_default": true,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": "2026-11-29T07:09:38-07:00"
     },
     "total": null
    },
@@ -7194,10 +7188,10 @@
     "status": "forecast",
     "badge": null,
     "detail": null,
-    "wind_mph": 4.3,
-    "wind_max_3h_mph": 4.3,
-    "gust_mph": 4.5,
-    "temp_f": 70.2,
+    "wind_mph": 4.8,
+    "wind_max_3h_mph": 5.0,
+    "gust_mph": 14.8,
+    "temp_f": 66.7,
     "precip_in_3h": 0.0,
     "kickoff_hour_utc": "2026-11-29T18:00:00+00:00",
     "hours": [
@@ -7212,23 +7206,23 @@
     "lat": 30.324,
     "lon": -81.6373,
     "kickoff_utc": "2026-11-29T18:00:00+00:00",
-    "fetched_at": "2026-11-24T07:37:20.831263-07:00",
+    "fetched_at": "2026-11-29T07:47:41.951748-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
     "spread": {
      "market": "spreads",
      "side": "JAX",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": -14.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": -14.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": -13.5,
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -107,
-     "latest_price": -105,
-     "move": 0.0,
+     "latest_price": -115,
+     "move": 1.0,
      "toward_lean": null,
      "direction": null,
      "key_crossed": []
@@ -7236,12 +7230,12 @@
     "total": {
      "market": "totals",
      "side": "over",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": 47.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
      "latest": 47.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -112,
      "latest_price": -110,
@@ -7269,20 +7263,20 @@
     "rule_a": true,
     "rule_b": true,
     "number_to_shop": {
-     "line": -1.5,
-     "price": 102,
+     "line": 3.0,
+     "price": -102,
      "book": "draftkings",
      "reachable_by": [
       "Q",
       "Mike",
       "Marques"
      ],
-     "consensus": -1.5,
+     "consensus": 3.0,
      "books_quoting": 3
     },
     "opener_consensus": -5.0,
-    "moved_toward_lean": -3.5,
-    "lean_remaining": 4.75,
+    "moved_toward_lean": -8.0,
+    "lean_remaining": 9.25,
     "angles_for": [
      {
       "name": "sandwich_game",
@@ -7355,7 +7349,7 @@
      }
     ],
     "angles_against": [],
-    "edge_pts": 5.64
+    "edge_pts": 4.23
    },
    "total": {
     "lean_side": null,
@@ -7857,15 +7851,15 @@
      "spread": {
       "net": "sum of fired weights: LAC 1.25; net 1.25 toward LAC; cap +/-1.5 -> lean LAC 1.25",
       "rule_a": "survivors same direction: 2 of 2 needed (or 1 survivor + 1 watch); watch same direction: 0 counted (1 below floor - not counted); survivors against: 0 -> pass",
-      "rule_b": "opener LAC -5 vs best now LAC -1.5 (+102) at draftkings; moved -3.5 toward LAC (negative = away), lean 1.25 -> pass (number not gone)",
-      "move": "open LAC -5 (2026-11-19_07331) -> latest LAC -1.5 (2026-11-24_07112); move +3.5 over 3 snapshot(s); against lean (-3.5); key numbers crossed: 3.0",
+      "rule_b": "opener LAC -5 vs best now LAC +3 (-102) at draftkings; moved -8 toward LAC (negative = away), lean 1.25 -> pass (number not gone)",
+      "move": "open LAC -5 (2026-11-19_07331) -> latest LAC +3 (2026-11-29_07093); move +8 over 5 snapshot(s); against lean (-8); key numbers crossed: 3.0",
       "verdict": "SHORTLIST"
      },
      "total": {
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open over 40 (2026-11-19_07331) -> latest over 35.5 (2026-11-24_07112); move -4.5 over 3 snapshot(s); key numbers crossed: none",
+      "move": "open over 40 (2026-11-19_07331) -> latest over 36.5 (2026-11-29_07093); move -3.5 over 5 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      }
     }
@@ -7873,14 +7867,14 @@
    "shadow_lean": {
     "spread": {
      "side": "LAC",
-     "line": -1.5,
-     "price": 102,
+     "line": 3.0,
+     "price": -102,
      "book": "draftkings",
      "tier": "A",
      "net_lean": 1.25,
      "forced_default": false,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": "2026-11-29T07:09:38-07:00"
     },
     "total": null
    },
@@ -7910,24 +7904,24 @@
     "lat": 33.9535,
     "lon": -118.3392,
     "kickoff_utc": "2026-11-29T21:05:00+00:00",
-    "fetched_at": "2026-11-24T07:37:20.831263-07:00",
+    "fetched_at": "2026-11-29T07:47:41.951748-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
     "spread": {
      "market": "spreads",
      "side": "LAC",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": -5.0,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": -1.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 3.0,
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -107,
-     "latest_price": -105,
-     "move": 3.5,
-     "toward_lean": -3.5,
+     "latest_price": -102,
+     "move": 8.0,
+     "toward_lean": -8.0,
      "direction": "against lean",
      "key_crossed": [
       3.0
@@ -7936,16 +7930,16 @@
     "total": {
      "market": "totals",
      "side": "over",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": 40.0,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 35.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 36.5,
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -6,
-     "latest_price": -109,
-     "move": -4.5,
+     "latest_price": -106,
+     "move": -3.5,
      "toward_lean": null,
      "direction": null,
      "key_crossed": []
@@ -7967,22 +7961,22 @@
     "watch_same_way": 0,
     "survivors_against": 0,
     "rule_a": false,
-    "rule_b": true,
+    "rule_b": false,
     "number_to_shop": {
-     "line": 3.0,
-     "price": 100,
-     "book": "draftkings",
+     "line": -1.5,
+     "price": -105,
+     "book": "fanduel",
      "reachable_by": [
       "Q",
       "Mike",
       "Marques"
      ],
-     "consensus": 3.0,
+     "consensus": -1.5,
      "books_quoting": 3
     },
     "opener_consensus": 2.5,
-    "moved_toward_lean": -0.5,
-    "lean_remaining": 1.0,
+    "moved_toward_lean": 4.0,
+    "lean_remaining": -3.5,
     "angles_for": [
      {
       "name": "off_international",
@@ -8032,7 +8026,7 @@
      }
     ],
     "angles_against": [],
-    "edge_pts": 2.68
+    "edge_pts": 1.72
    },
    "total": {
     "lean_side": null,
@@ -8511,15 +8505,15 @@
      "spread": {
       "net": "sum of fired weights: SEA 0.5; net 0.5 toward SEA; cap +/-1.5 -> lean SEA 0.5",
       "rule_a": "survivors same direction: 1 of 2 needed (or 1 survivor + 1 watch); watch same direction: 0 counted (1 below floor - not counted); survivors against: 0 -> fail",
-      "rule_b": "opener SEA +2.5 vs best now SEA +3 (+100) at draftkings; moved -0.5 toward SEA (negative = away), lean 0.5 -> pass (number not gone)",
-      "move": "open SEA +2.5 (2026-11-19_07331) -> latest SEA +3 (2026-11-24_07112); move +0.5 over 3 snapshot(s); against lean (-0.5); key numbers crossed: 3.0",
+      "rule_b": "opener SEA +2.5 vs best now SEA -1.5 (-105) at fanduel; moved +4 toward SEA (negative = away), lean 0.5 -> fail (number gone)",
+      "move": "open SEA +2.5 (2026-11-19_07331) -> latest SEA -1.5 (2026-11-29_07093); move -4 over 5 snapshot(s); toward lean (+4); key numbers crossed: none",
       "verdict": "not enough angles (1 survivor, 0 watch same way; 1 watch below floor - not counted)"
      },
      "total": {
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open over 46.5 (2026-11-19_07331) -> latest over 46.5 (2026-11-24_07112); move +0 over 3 snapshot(s); key numbers crossed: none",
+      "move": "open over 46.5 (2026-11-19_07331) -> latest over 41.5 (2026-11-29_07093); move -5 over 5 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      }
     }
@@ -8527,19 +8521,19 @@
    "shadow_lean": {
     "spread": {
      "side": "SEA",
-     "line": 3.0,
-     "price": 100,
-     "book": "draftkings",
+     "line": -1.5,
+     "price": -105,
+     "book": "fanduel",
      "tier": "B",
      "net_lean": 0.5,
      "forced_default": false,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": "2026-11-29T07:09:38-07:00"
     },
     "total": null
    },
    "tag": "POSSIBLE BET",
-   "tag_rank": 6,
+   "tag_rank": 7,
    "tag_reason": "Survivor lean SEA, rule (a) not met: 1 of 2",
    "tag_market": "spread",
    "tag_tier": "B",
@@ -8554,11 +8548,11 @@
     "status": "forecast",
     "badge": null,
     "detail": null,
-    "wind_mph": 13.1,
-    "wind_max_3h_mph": 13.1,
-    "gust_mph": 21.9,
-    "temp_f": 64.4,
-    "precip_in_3h": 0.04,
+    "wind_mph": 14.9,
+    "wind_max_3h_mph": 15.3,
+    "gust_mph": 30.0,
+    "temp_f": 63.8,
+    "precip_in_3h": 0.13,
     "kickoff_hour_utc": "2026-11-29T21:00:00+00:00",
     "hours": [
      "2026-11-29T21:00:00+00:00",
@@ -8572,42 +8566,40 @@
     "lat": 37.4033,
     "lon": -121.9694,
     "kickoff_utc": "2026-11-29T21:25:00+00:00",
-    "fetched_at": "2026-11-24T07:37:20.831263-07:00",
+    "fetched_at": "2026-11-29T07:47:41.951748-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
     "spread": {
      "market": "spreads",
      "side": "SEA",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": 2.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 3.0,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": -1.5,
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -4,
-     "latest_price": -102,
-     "move": 0.5,
-     "toward_lean": -0.5,
-     "direction": "against lean",
-     "key_crossed": [
-      3.0
-     ]
+     "latest_price": -108,
+     "move": -4.0,
+     "toward_lean": 4.0,
+     "direction": "toward lean",
+     "key_crossed": []
     },
     "total": {
      "market": "totals",
      "side": "over",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": 46.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 46.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 41.5,
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -115,
-     "latest_price": -107,
-     "move": 0.0,
+     "latest_price": -105,
+     "move": -5.0,
      "toward_lean": null,
      "direction": null,
      "key_crossed": []
@@ -9069,14 +9061,14 @@
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open ARI +6.5 (2026-11-19_07331) -> latest ARI +7.5 (2026-11-24_07112); move +1 over 3 snapshot(s); key numbers crossed: 7.0",
+      "move": "open ARI +6.5 (2026-11-19_07331) -> latest ARI +6.5 (2026-11-29_07093); move +0 over 5 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      },
      "total": {
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open over 41.5 (2026-11-19_07331) -> latest over 41.5 (2026-11-24_07112); move +0 over 3 snapshot(s); key numbers crossed: none",
+      "move": "open over 41.5 (2026-11-19_07331) -> latest over 41.5 (2026-11-29_07093); move +0 over 5 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      }
     }
@@ -9084,14 +9076,14 @@
    "shadow_lean": {
     "spread": {
      "side": "ARI",
-     "line": 7.5,
-     "price": -110,
+     "line": 6.5,
+     "price": -103,
      "book": "draftkings",
      "tier": "D",
      "net_lean": 0.0,
      "forced_default": true,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": "2026-11-29T07:09:38-07:00"
     },
     "total": null
    },
@@ -9111,10 +9103,10 @@
     "status": "forecast",
     "badge": null,
     "detail": null,
-    "wind_mph": 3.7,
-    "wind_max_3h_mph": 3.7,
-    "gust_mph": 2.9,
-    "temp_f": 73.5,
+    "wind_mph": 4.3,
+    "wind_max_3h_mph": 4.3,
+    "gust_mph": 10.3,
+    "temp_f": 76.1,
     "precip_in_3h": 0.0,
     "kickoff_hour_utc": "2026-11-29T21:00:00+00:00",
     "hours": [
@@ -9129,41 +9121,39 @@
     "lat": 33.5276,
     "lon": -112.2626,
     "kickoff_utc": "2026-11-29T21:25:00+00:00",
-    "fetched_at": "2026-11-24T07:37:20.831263-07:00",
+    "fetched_at": "2026-11-29T07:47:41.951748-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
     "spread": {
      "market": "spreads",
      "side": "ARI",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": 6.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 7.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 6.5,
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -107,
-     "latest_price": -110,
-     "move": 1.0,
+     "latest_price": -106,
+     "move": 0.0,
      "toward_lean": null,
      "direction": null,
-     "key_crossed": [
-      7.0
-     ]
+     "key_crossed": []
     },
     "total": {
      "market": "totals",
      "side": "over",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": 41.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
      "latest": 41.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -115,
-     "latest_price": -110,
+     "latest_price": -111,
      "move": 0.0,
      "toward_lean": null,
      "direction": null,
@@ -9203,21 +9193,22 @@
     "watch_same_way": 0,
     "survivors_against": 0,
     "rule_a": false,
-    "rule_b": true,
+    "rule_b": false,
     "number_to_shop": {
-     "line": 41.5,
-     "price": -112,
-     "book": "betmgm",
+     "line": 38.5,
+     "price": -106,
+     "book": "fanduel",
      "reachable_by": [
       "Q",
+      "Mike",
       "Marques"
      ],
-     "consensus": 41.5,
+     "consensus": 38.5,
      "books_quoting": 3
     },
     "opener_consensus": 41.0,
-    "moved_toward_lean": -0.5,
-    "lean_remaining": 1.0,
+    "moved_toward_lean": 2.5,
+    "lean_remaining": -2.0,
     "angles_for": [
      {
       "name": "dome_team_outdoors_cold",
@@ -9244,7 +9235,7 @@
      }
     ],
     "angles_against": [],
-    "edge_pts": 1.52
+    "edge_pts": 2.89
    },
    "angles_fired": [
     {
@@ -9684,14 +9675,14 @@
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open CLE -4.5 (2026-11-19_07331) -> latest CLE -4.5 (2026-11-24_07112); move +0 over 3 snapshot(s); key numbers crossed: none",
+      "move": "open CLE -4.5 (2026-11-19_07331) -> latest CLE -6 (2026-11-29_07093); move -1.5 over 5 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      },
      "total": {
       "net": "sum of fired weights: under 0.5; net 0.5 toward under; cap +/-1.5 -> lean under 0.5",
       "rule_a": "survivors same direction: 1 of 2 needed (or 1 survivor + 1 watch); watch same direction: 0 counted; survivors against: 0 -> fail",
-      "rule_b": "opener under 41 vs best now under 41.5 (-112) at betmgm; moved -0.5 toward under (negative = away), lean 0.5 -> pass (number not gone)",
-      "move": "open under 41 (2026-11-19_07331) -> latest under 41.5 (2026-11-24_07112); move +0.5 over 3 snapshot(s); against lean (-0.5); key numbers crossed: none",
+      "rule_b": "opener under 41 vs best now under 38.5 (-106) at fanduel; moved +2.5 toward under (negative = away), lean 0.5 -> fail (number gone)",
+      "move": "open under 41 (2026-11-19_07331) -> latest under 38.5 (2026-11-29_07093); move -2.5 over 5 snapshot(s); toward lean (+2.5); key numbers crossed: none",
       "verdict": "not enough angles (1 survivor, 0 watch same way)"
      }
     }
@@ -9699,29 +9690,29 @@
    "shadow_lean": {
     "spread": {
      "side": "CLE",
-     "line": -4.5,
-     "price": -105,
-     "book": "draftkings",
+     "line": -5.5,
+     "price": -115,
+     "book": "fanduel",
      "tier": "D",
      "net_lean": 0.0,
      "forced_default": true,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": "2026-11-29T07:09:38-07:00"
     },
     "total": {
      "side": "under",
-     "line": 41.5,
-     "price": -112,
-     "book": "betmgm",
+     "line": 38.5,
+     "price": -106,
+     "book": "fanduel",
      "tier": "B",
      "net_lean": 0.5,
      "forced_default": false,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": "2026-11-29T07:09:38-07:00"
     }
    },
    "tag": "POSSIBLE BET",
-   "tag_rank": 7,
+   "tag_rank": 8,
    "tag_reason": "Survivor lean under, rule (a) not met: 1 of 2 (total)",
    "tag_market": "total",
    "tag_tier": "B",
@@ -9736,11 +9727,11 @@
     "status": "forecast",
     "badge": null,
     "detail": null,
-    "wind_mph": 15.7,
-    "wind_max_3h_mph": 15.7,
-    "gust_mph": 26.4,
-    "temp_f": 48.3,
-    "precip_in_3h": 0.0,
+    "wind_mph": 5.2,
+    "wind_max_3h_mph": 14.0,
+    "gust_mph": 27.5,
+    "temp_f": 46.1,
+    "precip_in_3h": 0.34,
     "kickoff_hour_utc": "2026-11-30T01:00:00+00:00",
     "hours": [
      "2026-11-30T01:00:00+00:00",
@@ -9754,23 +9745,23 @@
     "lat": 41.5061,
     "lon": -81.6995,
     "kickoff_utc": "2026-11-30T01:20:00+00:00",
-    "fetched_at": "2026-11-24T07:37:20.831263-07:00",
+    "fetched_at": "2026-11-29T07:47:41.951748-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
     "spread": {
      "market": "spreads",
      "side": "CLE",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": -4.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": -4.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": -6.0,
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -107,
-     "latest_price": -108,
-     "move": 0.0,
+     "latest_price": -110,
+     "move": -1.5,
      "toward_lean": null,
      "direction": null,
      "key_crossed": []
@@ -9778,18 +9769,18 @@
     "total": {
      "market": "totals",
      "side": "under",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": 41.0,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
-     "latest": 41.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest": 38.5,
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -110,
-     "latest_price": -115,
-     "move": 0.5,
-     "toward_lean": -0.5,
-     "direction": "against lean",
+     "latest_price": -108,
+     "move": -2.5,
+     "toward_lean": 2.5,
+     "direction": "toward lean",
      "key_crossed": []
     }
    }
@@ -10249,14 +10240,14 @@
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open TB -2 (2026-11-19_07331) -> latest TB -3 (2026-11-24_07112); move -1 over 3 snapshot(s); key numbers crossed: 3.0",
+      "move": "open TB -2 (2026-11-19_07331) -> latest TB -3 (2026-11-29_07093); move -1 over 5 snapshot(s); key numbers crossed: 3.0",
       "verdict": "no lean"
      },
      "total": {
       "net": "sum of fired weights: nothing fired; net 0; cap +/-1.5 -> lean none",
       "rule_a": "survivors same direction: 0 of 2 needed; watch same direction: 0 -> no lean, not counted",
       "rule_b": "not checked (no lean)",
-      "move": "open over 43.5 (2026-11-19_07331) -> latest over 43.5 (2026-11-24_07112); move +0 over 3 snapshot(s); key numbers crossed: none",
+      "move": "open over 43.5 (2026-11-19_07331) -> latest over 43.5 (2026-11-29_07093); move +0 over 5 snapshot(s); key numbers crossed: none",
       "verdict": "no lean"
      }
     }
@@ -10265,13 +10256,13 @@
     "spread": {
      "side": "TB",
      "line": -3.0,
-     "price": 100,
-     "book": "fanduel",
+     "price": -108,
+     "book": "betmgm",
      "tier": "D",
      "net_lean": 0.0,
      "forced_default": true,
      "line_stale": false,
-     "pulled_at": "2026-11-24T07:11:26-07:00"
+     "pulled_at": "2026-11-29T07:09:38-07:00"
     },
     "total": null
    },
@@ -10291,10 +10282,10 @@
     "status": "forecast",
     "badge": null,
     "detail": null,
-    "wind_mph": 8.0,
-    "wind_max_3h_mph": 8.0,
-    "gust_mph": 19.0,
-    "temp_f": 72.3,
+    "wind_mph": 6.5,
+    "wind_max_3h_mph": 7.5,
+    "gust_mph": 17.9,
+    "temp_f": 62.7,
     "precip_in_3h": 0.0,
     "kickoff_hour_utc": "2026-12-01T01:00:00+00:00",
     "hours": [
@@ -10309,22 +10300,22 @@
     "lat": 27.9759,
     "lon": -82.5033,
     "kickoff_utc": "2026-12-01T01:15:00+00:00",
-    "fetched_at": "2026-11-24T07:37:20.831263-07:00",
+    "fetched_at": "2026-11-29T07:47:41.951748-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
     "spread": {
      "market": "spreads",
      "side": "TB",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": -2.0,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
      "latest": -3.0,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -115,
-     "latest_price": -102,
+     "latest_price": -110,
      "move": -1.0,
      "toward_lean": null,
      "direction": null,
@@ -10335,15 +10326,15 @@
     "total": {
      "market": "totals",
      "side": "over",
-     "snapshots": 3,
+     "snapshots": 5,
      "open": 43.5,
      "open_at": "2026-11-19_073318 America/Phoenix",
      "open_books": 2,
      "latest": 43.5,
-     "latest_at": "2026-11-24_071126 America/Phoenix",
+     "latest_at": "2026-11-29_070938 America/Phoenix",
      "latest_books": 3,
      "open_price": -110,
-     "latest_price": -110,
+     "latest_price": -112,
      "move": 0.0,
      "toward_lean": null,
      "direction": null,
