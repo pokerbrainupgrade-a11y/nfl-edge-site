@@ -1,7 +1,7 @@
 /* NFL Edge — desktop Command Center + phone Companion (UI sprint 2026-10-10, Asana 1219380564320263).
    Plain JS, hash routing, renders from data/*.json only (D2: read-only; nothing here computes a tag, a rank, an edge,
    a weight or an angle status; see docs/ui/field_map.md for every path read).
-   Routes: #/week[/<id>[/<game_id>]] | #/slate[/<id>] | #/angles | #/ledger | #/system[/<section>] | #/props (SPRINT 2026-10-11c P4: read-only board from data/props.json)
+   Routes: #/week[/<id>[/<game_id>]] | #/slate[/<id>] | #/angles | #/ledger | #/system[/<section>] | #/props (SPRINT 2026-10-11c P4: read-only board from data/props.json) | #/parlays (SPRINT 2026-11-29: read-only slips from data/parlays.json; SPRINT 2026-11-29b: the Same Game section from data/sgp.json) | #/results (SPRINT 2026-11-29c: every suggestion graded, from data/results.json)
    Old links keep rendering: #/dashboard -> #/week, #/weeks[/<id>[/<game>]] -> #/week/..., #/appendix[/<s>] -> #/system/<s>. */
 (function () {
   'use strict';
@@ -567,7 +567,7 @@
     document.body.classList.remove('ev-open');
     const y = state.scrollBefore;
     setTimeout(() => { $drawer.hidden = true; $backdrop.hidden = true; $drawer.innerHTML = ''; }, 160);
-    if (navigate && state.rendered) location.hash = state.rendered.view === 'props' ? '#/props' : '#/' + state.rendered.view + '/' + state.rendered.id;   // SPRINT 11-04 T4: never #/props/<id>
+    if (navigate && state.rendered) location.hash = state.rendered.view === 'props' || state.rendered.view === 'parlays' || state.rendered.view === 'results' ? '#/' + state.rendered.view : '#/' + state.rendered.view + '/' + state.rendered.id;   // SPRINT 11-04 T4: never #/props/<id>
     window.scrollTo(0, y);
   }
   $backdrop.addEventListener('click', () => closeEvidence(true));
@@ -1164,6 +1164,381 @@
     (latest ? loadWeek(latest) : Promise.resolve(null)).then(go).catch(() => go(null));
   }
 
+  // ------------------------------------------------------------ view: Parlays (#/parlays) — SPRINT 2026-11-29 PARLAYS TAB
+  // Read-only board from data/parlays.json (written by `make parlays` on every publish; src/parlays.py combines the props
+  // model's own anchored probabilities into per-book slips in three odds tiers). D1 holds: the research-only banner sits above
+  // everything, no slip carries a tag or a bet instruction. Every number on the page is the file's (R3): no odds math here.
+  // A missing or empty file renders "No parlays built yet" and touches nothing else.
+  const PARLAYS_FILE = 'data/parlays.json';
+  const TIER_ORDER = ['good_chance', 'medium_shot', 'long_shot'];
+  const TIER_FALLBACK = { good_chance: 'Good Chance', medium_shot: 'Medium Shot', long_shot: 'Long Shot' };
+  const parlayUi = { book: null, d: null };
+  const money = (v) => v == null || isNaN(v) ? '—' : '$' + Number(v).toFixed(2);
+  const slipCount = (tiers) => TIER_ORDER.reduce((n, k) => n + ((tiers && tiers[k]) || []).length, 0);
+  // the default book is the FIRST book (in the file's order) that holds any slip; a visit's own choice is kept
+  function defaultBook(d) {
+    const books = (d.meta && d.meta.books) || Object.keys(d.books || {});
+    if (parlayUi.book && d.books && d.books[parlayUi.book]) return parlayUi.book;
+    const first = books.find((b) => slipCount((d.books || {})[b]));
+    return first || books[0] || null;
+  }
+  function legRow(l) {
+    const p = l.anchored_pct != null ? l.anchored_pct : l.model_pct;
+    const cls = p == null || l.breakeven_pct == null ? '' : Number(p) > Number(l.breakeven_pct) ? 'up' : 'down';
+    return '<li class="leg"><div class="lh"><span class="lp">' + esc(l.player) + '</span><span class="lpr num">' + esc(price(l.price)) + '</span></div>' +
+      '<div class="lm">' + esc(cap1(String(l.side || '').toLowerCase())) + ' <span class="num">' + esc(l.line) + '</span> ' + esc(l.label || l.market) + (l.pick_kind === 'rung' ? ' <span class="lb">alt line</span>' : '') + '</div>' +
+      '<div class="lg">' + esc(l.game) + ' · ' + esc(kick(l.kickoff)) + '</div>' +
+      '<div class="lv"><span class="bub2 ' + cls + '">model ' + esc(pct(p)) + '</span><span class="bub2">needs ' + esc(pct(l.breakeven_pct)) + '</span></div></li>';
+  }
+  function slipCard(s) {
+    const mcls = s.model_pct == null || s.market_pct == null ? '' : Number(s.model_pct) > Number(s.market_pct) ? 'up' : 'down';
+    const s10 = s.stake_10 || {}, s25 = s.stake_25 || {};
+    return '<div class="card slip' + (s.fallback ? ' fb' : '') + '" id="slip-' + esc(s.id) + '" data-tier="' + esc(s.tier) + '"><div class="sl1"><span class="lb">' + esc(s.n_legs) + ' legs</span><span class="lb">' + esc(bookName(s.book)) + '</span>' + (s.fallback ? '<span class="lb fbl">shortest available</span>' : '') +
+      '<span class="odds num">' + esc(price(s.american)) + '</span></div>' +
+      '<div class="pay"><span class="p10">$10 pays <b class="num">' + esc(money(s10.returns)) + '</b></span> <span class="muted">(to win ' + esc(money(s10.profit)) + ')</span> · <span class="p25">$25 pays <b class="num">' + esc(money(s25.returns)) + '</b></span></div>' +
+      '<ol class="legs">' + (s.legs || []).map(legRow).join('') + '</ol>' +
+      '<div class="mvn slipmvn"><span class="bub2 ' + mcls + '">model ' + esc(pct(s.model_pct)) + '</span><span class="bub2">market ' + esc(pct(s.market_pct)) + '</span><span class="small muted">decimal ' + esc(s.decimal != null ? Number(s.decimal).toFixed(2) : '—') + '</span></div>' +
+      '<div class="mbar" aria-hidden="true"><i class="' + mcls + '" style="width:' + Math.max(0, Math.min(100, Number(s.model_pct) || 0)) + '%"></i><b style="left:' + Math.max(0, Math.min(100, Number(s.market_pct) || 0)) + '%"></b></div>' +
+      '<p class="why">' + esc(s.why || '') + '</p></div>';
+  }
+  function tierPanel(d, book, k) {
+    const meta = ((d.meta || {}).tiers || {})[k] || {};
+    const tiers = (d.books || {})[book] || {};
+    const slips = tiers[k] || [], note = (tiers.notes || {})[k];
+    let h = '<div class="panel ptier" id="tier-' + esc(k) + '"><div class="ph"><h2>' + ICON.list.replace('<svg', '<svg aria-hidden="true"') + '<span class="t">' + esc(meta.label || TIER_FALLBACK[k] || k) + '</span><span class="bub">' + esc(slips.length) + '</span></h2>' +
+      '<span class="sub tw">' + esc(meta.words || '') + '</span></div><div class="pb">';
+    if (!slips.length) h += '<div class="empty" id="empty-' + esc(k) + '"><b>No ' + esc(meta.label || TIER_FALLBACK[k] || k) + ' slip at ' + esc(bookName(book)) + '.</b>' + esc(note || 'Nothing fits this window in the newest pull.') + '</div>';
+    else {
+      h += '<div class="slips">' + slips.map(slipCard).join('') + '</div>';
+      if (note) h += '<div class="note small muted" id="note-' + esc(k) + '">' + esc(note) + '</div>';
+    }
+    return h + '</div></div>';
+  }
+  function parlaysFreshness(d, w) {
+    const m = d.meta || {};
+    const age = ageHours(m.pull_at);
+    const limit = (w && w.rules && w.rules.stale_after_hours) || PROPS_STALE_HOURS;
+    return { age: age, limit: limit, stale: age != null && age > limit, when: tsShort(m.pull_at) };
+  }
+  function renderParlays(w, d, err) {
+    const m = (d && d.meta) || {};
+    const subl = (m.week != null ? 'Week ' + esc(m.week) : 'Week —') + ' · prices captured ' + (m.pull_at ? esc(tsShort(m.pull_at)) : '—') + ' · rule ' + esc(m.rule_version || '—');
+    let html = '<div class="head"><div><h1>Parlays</h1><div class="subl" id="parlays-subl">' + subl + '</div></div></div>';
+    html += '<div class="banner info" id="banner-parlays-research"><b>Research only.</b> ' + esc((m.banner || PROPS_BANNER).replace(/^Research only\.\s*/, '')) +
+      ' Even a Good Chance slip loses most of the time: every number here is the props model\'s own chance of each leg, multiplied once per leg, against what the book\'s price needs.</div>';
+    const empty = !d || !m.pull_stamp;
+    if (empty) {
+      html += '<div class="empty" id="parlays-empty"><b>No parlays built yet</b>' + (err ? 'The parlays file could not be read. ' : '') + esc(m.note || 'Nothing to show until a prop pull is on disk and the board is built.') + '</div>';
+      $main.innerHTML = html;
+      window.scrollTo(0, 0);
+      announce('parlays', w);
+      state.rendered = { view: 'parlays', id: null };
+      return;
+    }
+    const fr = parlaysFreshness(d, w);
+    if (fr.stale) html += '<div class="banner warn" id="banner-parlays-odds"><b>Prop prices last captured ' + esc(fr.when) + '</b> (captured ' + esc(Math.floor(fr.age)) + ' h ago, past the ' + esc(fr.limit) + ' h window) — the books have moved; a slip priced here may not be on the board.</div>';
+    const books = m.books || Object.keys(d.books || {});
+    const book = defaultBook(d);
+    parlayUi.book = book;
+    const c = m.candidates || {};
+    html += '<div class="asofline" id="parlays-asof">Prop prices captured ' + esc(tsFull(m.pull_at)) + ' · pull ' + esc(stamp(m.pull_stamp)) + (c.positive_edge != null ? ' · ' + esc(fmtN(c.positive_edge)) + ' positive-edge legs across ' + esc(books.map(bookName).join(', ')) : '') + (m.week != null ? ' · week ' + esc(m.week) : '') + '</div>';
+    html += '<div class="rpills bookpills" id="parlays-books" role="group" aria-label="Book">' + books.map((b) => '<button type="button" id="pb-' + esc(b) + '" data-book="' + esc(b) + '" aria-pressed="' + (b === book ? 'true' : 'false') + '" class="' + (b === book ? 'on' : '') + '">' + esc(bookName(b)) + ' <span class="n">' + esc(slipCount((d.books || {})[b])) + '</span></button>').join('') + '</div>';
+    html += '<p class="small sec" id="parlays-rule">One book per slip, one leg per game, one leg per player, positive model edge only; the slip shown is the highest-chance combination inside each odds window. "Pays" is the total back on the stake, stake included. Books round each leg on their own, so the posted parlay price can differ by a few numbers.</p>';
+    TIER_ORDER.forEach((k) => { html += tierPanel(d, book, k); });
+    html += sgpPanel(book);
+    $main.innerHTML = html;
+    bindSgp();
+    $main.querySelectorAll('#parlays-books button').forEach((b) => b.addEventListener('click', () => { parlayUi.book = b.getAttribute('data-book'); state.keepScroll = window.scrollY; renderParlays(w, d, null); }));
+    window.scrollTo(0, state.keepScroll != null ? state.keepScroll : 0);
+    state.keepScroll = null;
+    announce('parlays', w);
+    state.rendered = { view: 'parlays', id: null };
+  }
+  function viewParlays() {
+    setNav('parlays');
+    const latest = latestId();
+    const go = (w) => {
+      renderChrome(w);
+      // the same-game file is optional like the parlays file: a missing one leaves the section saying so and the tiers untouched
+      const sgpLoad = fetchJSON(SGP_FILE).then((s) => { sgpUi.d = s; sgpUi.err = null; }).catch((err) => { sgpUi.d = null; sgpUi.err = err; });
+      sgpLoad.then(() => fetchJSON(PARLAYS_FILE)).then((d) => { parlayUi.d = d; renderParlays(w, d, null); }).catch((err) => renderParlays(w, null, err));
+    };
+    (latest ? loadWeek(latest) : Promise.resolve(null)).then(go).catch(() => go(null));
+  }
+
+  // ------------------------------------------------------------ Same Game section (#sgp) — SPRINT 2026-11-29b SAME GAME PARLAY
+  // Read-only from data/sgp.json (src/sgp.py: same-game tickets priced with the fitted correlation table). Every number is the
+  // file's except the one the viewer types: the book's quoted same-game price for a ticket, kept in this browser only
+  // (localStorage, wrapped: a blocked store just means the field starts empty). Its verdict is the quote against the file's
+  // fair price - the only arithmetic here. Missing or empty file: the section says so and the three tiers above are untouched.
+  const SGP_FILE = 'data/sgp.json';
+  const sgpUi = { d: null, err: null, games: {} };
+  const QUOTE_KEY = (id) => 'nfl-edge:sgp-quote:' + id;
+  function quoteGet(id) { try { const v = window.localStorage.getItem(QUOTE_KEY(id)); return v == null || v === '' ? null : Number(v); } catch (e) { return null; } }
+  function quoteSet(id, v) { try { if (v == null || v === '' || isNaN(v)) window.localStorage.removeItem(QUOTE_KEY(id)); else window.localStorage.setItem(QUOTE_KEY(id), String(v)); } catch (e) {} }
+  // American -> decimal, the one conversion the verdict needs (a quote the viewer typed, never a file number)
+  const amerToDec = (a) => { const p = Number(a); if (!isFinite(p) || Math.abs(p) < 100) return null; return p > 0 ? 1 + p / 100 : 1 + 100 / -p; };
+  function quoteVerdict(t, q) {
+    const dec = amerToDec(q);
+    if (dec == null) return { cls: 'muted', text: 'Type the book’s quoted price for this exact ticket (American, e.g. +450) to see its edge against fair.' };
+    const pc = Number(t.p_corr_pct) / 100;
+    const ev = pc * dec - 1;
+    const vs = dec / Number(t.fair_decimal);
+    const word = ev > 0 ? 'above fair' : ev < 0 ? 'below fair' : 'at fair';
+    return { cls: ev > 0 ? 'up' : ev < 0 ? 'down' : '', text: 'Quote ' + price(Number(q)) + ' is ' + word + ' (' + Math.round(vs * 100) + '% of the fair price): expected ' + (ev >= 0 ? '+' : '−') + '$' + Math.abs(10 * ev).toFixed(2) + ' per $10 at the model’s ' + pct(t.p_corr_pct) + '.' };
+  }
+  function sgpLeg(l) {
+    const p = l.anchored_pct != null ? l.anchored_pct : l.model_pct;
+    const cls = p == null || l.breakeven_pct == null ? '' : Number(p) > Number(l.breakeven_pct) ? 'up' : 'down';
+    return '<li class="leg"><div class="lh"><span class="lp">' + esc(l.player) + '</span><span class="lpr num">' + esc(price(l.price)) + '</span></div>' +
+      '<div class="lm">' + esc(cap1(String(l.side || '').toLowerCase())) + ' <span class="num">' + esc(l.line) + '</span> ' + esc(l.label || l.market) + (l.pick_kind === 'rung' ? ' <span class="lb">alt line</span>' : '') + '</div>' +
+      '<div class="lg">' + esc((l.team || '?') + ' ' + (l.pos || '')) + '</div>' +
+      '<div class="lv"><span class="bub2 ' + cls + '">model ' + esc(pct(p)) + '</span><span class="bub2">needs ' + esc(pct(l.breakeven_pct)) + '</span></div></li>';
+  }
+  function sgpPairs(t) {
+    const ps = (t.pairs || []).filter((p) => p.cell);
+    if (!ps.length) return '<div class="small muted sgp-pairs">No fitted correlation for these pairs: priced as independent.</div>';
+    return '<div class="small sec sgp-pairs">' + ps.map((p) => esc(p.a) + ' × ' + esc(p.b) + ': <span class="num">' + esc(signed(p.rho_sides, 2)) + '</span> <span class="muted">(' + esc(p.relation.replace('_', ' ')) + ', ' + esc(fmtN(p.n)) + ' games)</span>').join('<br>') + '</div>';
+  }
+  function ticketCard(t) {
+    const lift = Number(t.lift), lcls = lift > 1.02 ? 'up' : lift < 0.98 ? 'down' : '';
+    const q = quoteGet(t.id), v = quoteVerdict(t, q);
+    return '<div class="card slip sgpt" id="sgpt-' + esc(t.id) + '"><div class="sl1"><span class="lb">' + esc(t.n_legs) + ' legs</span><span class="lb">' + esc(bookName(t.book)) + '</span><span class="lb">same game</span>' +
+      '<span class="odds num" title="fair price">' + esc(price(t.fair_american)) + '</span></div>' +
+      '<div class="pay"><span class="fairl">Fair price</span> <b class="num">' + esc(price(t.fair_american)) + '</b> · <span class="straightl">straight parlay would pay</span> <b class="num">' + esc(price(t.american_product)) + '</b></div>' +
+      '<ol class="legs">' + (t.legs || []).map(sgpLeg).join('') + '</ol>' +
+      '<div class="mvn slipmvn"><span class="bub2 ' + lcls + '">together ' + esc(pct(t.p_corr_pct)) + '</span><span class="bub2">apart ' + esc(pct(t.p_ind_pct)) + '</span><span class="bub2 ' + lcls + '">×' + esc(lift.toFixed(2)) + '</span></div>' +
+      sgpPairs(t) +
+      '<p class="why">' + esc(t.why || '') + '</p>' +
+      '<div class="quote"><label class="small sec" for="q-' + esc(t.id) + '">Book’s quoted price</label><input type="number" step="1" inputmode="numeric" class="btn sgp-quote" id="q-' + esc(t.id) + '" data-id="' + esc(t.id) + '" placeholder="+450" value="' + (q == null ? '' : esc(q)) + '" aria-describedby="qv-' + esc(t.id) + '">' +
+      '<div class="small qv ' + v.cls + '" id="qv-' + esc(t.id) + '">' + esc(v.text) + '</div></div></div>';
+  }
+  function sgpGame(g, book) {
+    const k = book + '|' + g.event_id;
+    const open = Object.prototype.hasOwnProperty.call(sgpUi.games, k) ? sgpUi.games[k] : true;
+    let h = '<details class="pgame sgpg" id="sg-' + esc(g.event_id) + '" data-k="' + esc(k) + '"' + (open ? ' open' : '') + '><summary><span class="mu">' + esc(g.game) + '</span><span class="small num sec">' + esc(kick(g.kickoff)) + '</span><span class="bub">' + esc((g.tickets || []).length) + '</span><span class="small muted">ticket' + ((g.tickets || []).length === 1 ? '' : 's') + ' · ' + esc(g.legs_available) + ' legs in play</span></summary>';
+    if (!(g.tickets || []).length) h += '<div class="empty sgp-empty" id="sge-' + esc(g.event_id) + '"><b>No same-game ticket for ' + esc(g.game) + ' at ' + esc(bookName(book)) + '.</b>' + esc(g.note || '') + '</div>';
+    else h += '<div class="slips">' + g.tickets.map(ticketCard).join('') + '</div>';
+    return h + '</details>';
+  }
+  function sgpPanel(book) {
+    const d = sgpUi.d, m = (d && d.meta) || {}, c = m.corr || {};
+    let h = '<div class="panel ptier" id="sgp"><div class="ph"><h2>' + ICON.target.replace('<svg', '<svg aria-hidden="true"') + '<span class="t">Same Game</span>' + (d ? '<span class="bub">' + esc(((d.books || {})[book] || { games: [] }).games.reduce((n, g) => n + (g.tickets || []).length, 0)) + '</span>' : '') + '</h2>' +
+      '<span class="sub tw">2 to 4 legs from one game, priced with the fitted correlations; fair price vs what a straight parlay would pay</span></div><div class="pb">';
+    if (!d || !m.pull_stamp) {
+      h += '<div class="empty" id="sgp-empty"><b>No same-game tickets yet</b>' + (sgpUi.err ? 'The same-game file could not be read. ' : '') + esc(m.note || 'Nothing to show until a prop pull is on disk and the tickets are built.') + '</div>';
+      return h + '</div></div>';
+    }
+    h += '<p class="small sec" id="sgp-rule">' + esc(m.pricing_note || '') + (c.seasons ? ' Correlations fitted on ' + esc(c.seasons[0]) + '–' + esc(c.seasons[c.seasons.length - 1]) + ' (' + esc(c.cells) + ' pair types' + (m.min_p_corr_pct != null ? '; tickets under a ' + esc(m.min_p_corr_pct) + '% chance are not listed' : '') + ').' : '') + '</p>';
+    const bk = (d.books || {})[book];
+    if (!bk || !(bk.games || []).length) return h + '<div class="empty" id="sgp-empty"><b>No same-game ticket at ' + esc(bookName(book)) + '.</b>' + esc((bk && bk.note) || '') + '</div></div></div>';
+    bk.games.forEach((g) => { h += sgpGame(g, book); });
+    return h + '</div></div>';
+  }
+  function bindSgp() {
+    $main.querySelectorAll('details.sgpg').forEach((el) => el.addEventListener('toggle', () => { sgpUi.games[el.getAttribute('data-k')] = el.open; }));
+    $main.querySelectorAll('input.sgp-quote').forEach((inp) => inp.addEventListener('input', () => {
+      const id = inp.getAttribute('data-id');
+      const t = sgpTicket(id);
+      quoteSet(id, inp.value);
+      const out = document.getElementById('qv-' + id);
+      if (t && out) { const v = quoteVerdict(t, inp.value === '' ? null : inp.value); out.className = 'small qv ' + v.cls; out.textContent = v.text; }
+    }));
+  }
+  function sgpTicket(id) {
+    const d = sgpUi.d;
+    if (!d) return null;
+    for (const b of Object.keys(d.books || {})) for (const g of (d.books[b].games || [])) for (const t of (g.tickets || [])) if (t.id === id) return t;
+    return null;
+  }
+  // ------------------------------------------------------------ view: Results (#/results) — SPRINT 2026-11-29c RESULTS TRACKER
+  // Read-only from data/results.json (src/results.py: every suggested card, shadow prop pick, straight-parlay slip and same-game
+  // ticket graded after the week; a flat $10 per item). Every number on the page is the file's; the charts are inline SVG drawn
+  // from the file's summary (no library, no off-origin request). A record, never a learning signal. A missing or empty file
+  // renders "No results graded yet" and touches nothing else.
+  const RESULTS_FILE = 'data/results.json';
+  const RS_GROUPS = [['all', 'All'], ['cards', 'Cards'], ['props', 'Props'], ['parlays', 'Parlays'], ['sgp', 'Same game'], ['baseline', 'Baseline']];
+  const RS_RESULTS = [['all', 'All'], ['hit', 'Hits'], ['miss', 'Misses'], ['pending', 'Pending']];
+  const RS_KIND_LABEL = { card_bet: 'BET card', card_possible: 'POSSIBLE BET card', prop: 'Prop pick', prop_baseline: 'Prop (baseline)', parlay_good_chance: 'Good Chance parlay',
+                          parlay_medium_shot: 'Medium Shot parlay', parlay_long_shot: 'Long Shot parlay', sgp: 'Same-game ticket' };
+  const RS_SERIES = [['cards', 'Cards'], ['props', 'Props'], ['parlays', 'Parlays']];   // same-game money is hypothetical: it stays off the money chart
+  const RS_SHORT = { card_bet: 'BET card', card_possible: 'POSSIBLE card', prop: 'Prop', prop_baseline: 'Prop (base)', parlay_good_chance: 'Good Chance', parlay_medium_shot: 'Medium Shot', parlay_long_shot: 'Long Shot', sgp: 'Same game' };
+  const RS_PAGE = 60;
+  const resUi = { d: null, err: null, group: 'all', week: 'all', result: 'all', shown: RS_PAGE };
+  const smoney = (v) => v == null || isNaN(v) ? '—' : (v < 0 ? '−' : v > 0 ? '+' : '') + '$' + Math.abs(Number(v)).toFixed(2);   // signed, unlike the Parlays view's money()
+  const resWord = (r) => ({ hit: 'HIT', miss: 'MISS', push: 'PUSH', pending: 'PENDING', no_match: 'VOID', no_number: 'NO NUMBER' }[r] || String(r || '').toUpperCase());
+  const resPillCls = (r) => ({ hit: 'survivor', miss: 'against', push: 'neutral', pending: 'watch', no_match: 'neutral', no_number: 'dead' }[r] || 'neutral');
+  const hitText = (s) => s && s.hit_pct != null ? Number(s.hit_pct).toFixed(1) + '%' : '—';
+  const svgEsc = esc;
+  // --- charts: plain SVG from the summary. Thin marks, 4 px rounded data ends, a table view beside every figure.
+  function chartWrap(id, title, sub, svg, table) {
+    return '<figure class="chart" id="' + esc(id) + '"><figcaption><b>' + esc(title) + '</b>' + (sub ? ' <span class="small muted">' + esc(sub) + '</span>' : '') + '</figcaption>' + svg +
+      '<details class="ctable"><summary>Table view</summary>' + table + '</details></figure>';
+  }
+  // horizontal bars, one hue (magnitude): hit rate by kind, each with its n
+  function barsHitRate(kinds) {
+    const rows = Object.keys(RS_KIND_LABEL).map((k) => ({ k: k, label: RS_SHORT[k], s: kinds[k] || {} })).filter((r) => (r.s.n || 0) > 0);
+    const W = 360, rowH = 24, left = 96, right = 78, H = rows.length * rowH + 14;
+    let g = '<svg class="cv" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Hit rate by kind">';
+    g += '<line class="axis" x1="' + left + '" y1="6" x2="' + left + '" y2="' + (H - 6) + '"/>';
+    [25, 50, 75].forEach((t) => { const x = left + (W - left - right) * t / 100; g += '<line class="grid" x1="' + x + '" y1="6" x2="' + x + '" y2="' + (H - 6) + '"/><text class="tick" x="' + x + '" y="' + (H - 0) + '" text-anchor="middle">' + t + '%</text>'; });
+    rows.forEach((r, i) => {
+      const y = 8 + i * rowH, v = r.s.hit_pct == null ? 0 : Number(r.s.hit_pct), w = Math.max(0, (W - left - right) * v / 100);
+      g += '<text class="lbl" x="' + (left - 6) + '" y="' + (y + 12) + '" text-anchor="end">' + svgEsc(r.label) + '</text>' +
+        '<rect class="bar mag" x="' + left + '" y="' + y + '" width="' + w.toFixed(1) + '" height="12" rx="3"><title>' + svgEsc(RS_KIND_LABEL[r.k] + ': ' + hitText(r.s) + ' of ' + (r.s.hits + r.s.misses) + ' decided (n ' + r.s.n + ')') + '</title></rect>' +
+        '<text class="val" x="' + (left + w + 5).toFixed(1) + '" y="' + (y + 11) + '">' + svgEsc(hitText(r.s)) + ' <tspan class="muted">n ' + r.s.n + '</tspan></text>';
+    });
+    g += '</svg>';
+    const t = '<table class="tbl"><thead><tr><th>Kind</th><th class="num">n</th><th class="num">hits</th><th class="num">misses</th><th class="num">hit %</th><th class="num">profit</th></tr></thead><tbody>' +
+      rows.map((r) => '<tr><td>' + esc(RS_KIND_LABEL[r.k]) + '</td><td class="num">' + esc(r.s.n) + '</td><td class="num">' + esc(r.s.hits) + '</td><td class="num">' + esc(r.s.misses) + '</td><td class="num">' + esc(hitText(r.s)) + '</td><td class="num">' + esc(smoney(r.s.profit)) + '</td></tr>').join('') + '</tbody></table>';
+    return chartWrap('ch-hit', 'Hit rate by kind', 'share of decided items that hit; pushes and pending excluded', g, t);
+  }
+  // cumulative flat-$10 profit by week: one line per group, legend + direct end labels (identity never by colour alone)
+  function linesCumulative(byWeek) {
+    const weeks = byWeek.map((w) => w.week);
+    if (!weeks.length) return '';
+    const W = 360, H = 190, left = 44, right = 84, top = 12, bottom = 24;
+    const vals = [].concat.apply([], RS_SERIES.map((s) => byWeek.map((w) => Number((w.cumulative || {})[s[0]] || 0))));
+    let lo = Math.min(0, Math.min.apply(null, vals)), hi = Math.max(0, Math.max.apply(null, vals));
+    if (hi === lo) hi = lo + 10;
+    const x = (i) => left + (W - left - right) * (weeks.length === 1 ? 0.5 : i / (weeks.length - 1));
+    const y = (v) => top + (H - top - bottom) * (1 - (v - lo) / (hi - lo));
+    let g = '<svg class="cv" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Cumulative flat $10 profit by week">';
+    const ticks = [lo, 0, hi].filter((v, i, a) => a.indexOf(v) === i);
+    ticks.forEach((v) => { g += '<line class="' + (v === 0 ? 'axis' : 'grid') + '" x1="' + left + '" y1="' + y(v).toFixed(1) + '" x2="' + (W - right) + '" y2="' + y(v).toFixed(1) + '"/><text class="tick" x="' + (left - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end">' + svgEsc(smoney(v).replace('.00', '')) + '</text>'; });
+    weeks.forEach((w, i) => { g += '<text class="tick" x="' + x(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">W' + w + '</text>'; });
+    RS_SERIES.forEach((s) => {
+      const pts = byWeek.map((w, i) => [x(i), y(Number((w.cumulative || {})[s[0]] || 0))]);
+      g += '<polyline class="ln ln-' + s[0] + '" points="' + pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '"><title>' + svgEsc(s[1]) + '</title></polyline>';
+      const last = pts[pts.length - 1], lastV = Number((byWeek[byWeek.length - 1].cumulative || {})[s[0]] || 0);
+      g += '<circle class="pt pt-' + s[0] + '" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="4"/>' +
+        '<text class="lbl" x="' + (last[0] + 8).toFixed(1) + '" y="' + (last[1] + 4).toFixed(1) + '">' + svgEsc(s[1]) + ' ' + svgEsc(smoney(lastV).replace('.00', '')) + '</text>';
+    });
+    g += '</svg><div class="legend">' + RS_SERIES.map((s) => '<span class="lg"><i class="sw sw-' + s[0] + '"></i>' + esc(s[1]) + '</span>').join('') + '</div>';
+    const t = '<table class="tbl"><thead><tr><th>Week</th>' + RS_SERIES.map((s) => '<th class="num">' + esc(s[1]) + '</th>').join('') + '</tr></thead><tbody>' +
+      byWeek.map((w) => '<tr><td>W' + esc(w.week) + '</td>' + RS_SERIES.map((s) => '<td class="num">' + esc(smoney((w.cumulative || {})[s[0]])) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
+    return chartWrap('ch-cum', 'Cumulative profit by week', 'flat $10 per item; same-game tickets left out (their money is hypothetical)', g, t);
+  }
+  // hits up, misses down, per week, for the selected group (status colours carry the words HIT / MISS in the legend)
+  function mirrorWeeks(byWeek, group) {
+    const rows = byWeek.map((w) => { const s = group === 'all' ? w.groups && sumGroups(w.groups) : (w.groups || {})[group] || {}; return { week: w.week, hits: s.hits || 0, misses: s.misses || 0 }; });
+    if (!rows.length) return '';
+    const W = 360, H = 180, left = 30, right = 8, top = 12, bottom = 22, mid = top + (H - top - bottom) / 2;
+    const mx = Math.max(1, Math.max.apply(null, rows.map((r) => Math.max(r.hits, r.misses))));
+    const bw = Math.min(22, (W - left - right) / rows.length - 5), half = (H - top - bottom) / 2 - 6;
+    let g = '<svg class="cv" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Hits and misses by week">';
+    g += '<line class="axis" x1="' + left + '" y1="' + mid + '" x2="' + (W - right) + '" y2="' + mid + '"/>';
+    g += '<text class="tick" x="' + (left - 6) + '" y="' + (top + 10) + '" text-anchor="end">' + mx + '</text><text class="tick" x="' + (left - 6) + '" y="' + (H - bottom) + '" text-anchor="end">' + mx + '</text>';
+    rows.forEach((r, i) => {
+      const cx = left + (W - left - right) * (i + 0.5) / rows.length, hh = half * r.hits / mx, mh = half * r.misses / mx;
+      g += '<rect class="bar up" x="' + (cx - bw / 2).toFixed(1) + '" y="' + (mid - hh).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hh.toFixed(1) + '" rx="3"><title>W' + r.week + ': ' + r.hits + ' hit</title></rect>' +
+        '<rect class="bar down" x="' + (cx - bw / 2).toFixed(1) + '" y="' + (mid + 2).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + mh.toFixed(1) + '" rx="3"><title>W' + r.week + ': ' + r.misses + ' missed</title></rect>' +
+        '<text class="tick" x="' + cx.toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">W' + r.week + '</text>' +
+        (r.hits ? '<text class="val" x="' + cx.toFixed(1) + '" y="' + (mid - hh - 3).toFixed(1) + '" text-anchor="middle">' + r.hits + '</text>' : '') +
+        (r.misses ? '<text class="val" x="' + cx.toFixed(1) + '" y="' + (mid + mh + 12).toFixed(1) + '" text-anchor="middle">' + r.misses + '</text>' : '');
+    });
+    g += '</svg><div class="legend"><span class="lg"><i class="sw sw-hit"></i>HIT (up)</span><span class="lg"><i class="sw sw-miss"></i>MISS (down)</span></div>';
+    const t = '<table class="tbl"><thead><tr><th>Week</th><th class="num">hits</th><th class="num">misses</th></tr></thead><tbody>' + rows.map((r) => '<tr><td>W' + esc(r.week) + '</td><td class="num">' + esc(r.hits) + '</td><td class="num">' + esc(r.misses) + '</td></tr>').join('') + '</tbody></table>';
+    return chartWrap('ch-weeks', 'Hits and misses by week', group === 'all' ? 'every kind' : (RS_GROUPS.find((x) => x[0] === group) || [])[1], g, t);
+  }
+  function sumGroups(groups) {
+    const o = { hits: 0, misses: 0 };
+    Object.keys(groups).forEach((g) => { if (g === 'baseline') return; o.hits += groups[g].hits || 0; o.misses += groups[g].misses || 0; });
+    return o;
+  }
+  function barsTiers(byTier) {
+    const keys = ['good_chance', 'medium_shot', 'long_shot'].filter((k) => byTier[k]);
+    if (!keys.length) return '';
+    const rows = keys.map((k) => ({ k: k, label: { good_chance: 'Good Chance', medium_shot: 'Medium Shot', long_shot: 'Long Shot' }[k], s: byTier[k] }));
+    const W = 360, rowH = 24, left = 86, right = 120, H = rows.length * rowH + 14;
+    let g = '<svg class="cv" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Parlay tiers">';
+    rows.forEach((r, i) => {
+      const y = 8 + i * rowH, v = r.s.hit_pct == null ? 0 : Number(r.s.hit_pct), w = Math.max(0, (W - left - right) * v / 100);
+      g += '<text class="lbl" x="' + (left - 6) + '" y="' + (y + 12) + '" text-anchor="end">' + svgEsc(r.label) + '</text><rect class="bar mag" x="' + left + '" y="' + y + '" width="' + w.toFixed(1) + '" height="12" rx="3"><title>' + svgEsc(r.label + ': ' + hitText(r.s)) + '</title></rect>' +
+        '<text class="val" x="' + (left + w + 5).toFixed(1) + '" y="' + (y + 11) + '">' + svgEsc(hitText(r.s)) + ' <tspan class="muted">' + r.s.hits + '–' + r.s.misses + ' · ' + svgEsc(smoney(r.s.profit)) + '</tspan></text>';
+    });
+    g += '</svg>';
+    const t = '<table class="tbl"><thead><tr><th>Tier</th><th class="num">n</th><th class="num">hits</th><th class="num">misses</th><th class="num">hit %</th><th class="num">profit</th></tr></thead><tbody>' +
+      rows.map((r) => '<tr><td>' + esc(r.label) + '</td><td class="num">' + esc(r.s.n) + '</td><td class="num">' + esc(r.s.hits) + '</td><td class="num">' + esc(r.s.misses) + '</td><td class="num">' + esc(hitText(r.s)) + '</td><td class="num">' + esc(smoney(r.s.profit)) + '</td></tr>').join('') + '</tbody></table>';
+    return chartWrap('ch-tiers', 'Straight parlays by tier', 'hit rate, record and flat-$10 profit', g, t);
+  }
+  // --- tiles, filters, the list
+  function resTiles(s) {
+    const g = s.groups || {}, ex = s.overall_ex_sgp || {};
+    const tile = (id, k, v, sub, cls) => '<div class="kpi' + (cls ? ' ' + cls : '') + '" id="' + id + '"><div class="k">' + esc(k) + '</div><div class="v">' + v + '</div><div class="s">' + esc(sub) + '</div></div>';
+    const rec = (x) => (x.hits != null ? x.hits : '—') + '–' + (x.misses != null ? x.misses : '—') + (x.pushes ? '–' + x.pushes : '');
+    let h = '<div class="kpis desk rtiles">' +
+      tile('rt-cards', 'Cards hit', esc(hitText(g.cards)), rec(g.cards || {}) + ' · n ' + ((g.cards || {}).n || 0)) +
+      tile('rt-props', 'Props hit', esc(hitText(g.props)), rec(g.props || {}) + ' · n ' + ((g.props || {}).n || 0)) +
+      tile('rt-parlays', 'Parlays hit', esc(hitText(g.parlays)), rec(g.parlays || {}) + ' · n ' + ((g.parlays || {}).n || 0)) +
+      tile('rt-profit', 'Flat $10 profit', '<span class="' + (ex.profit > 0 ? 'up' : ex.profit < 0 ? 'down' : '') + '">' + esc(smoney(ex.profit)) + '</span>', 'cards + props + parlays · ' + (ex.roi_pct == null ? 'no ROI yet' : 'ROI ' + signed(ex.roi_pct, 1) + '%')) + '</div>';
+    h += '<div class="chips pchips pp-phone rchips">' +
+      '<div class="chipc" id="rc-cards"><span class="v">' + esc(hitText(g.cards)) + '</span><span class="k">CARDS ' + esc(rec(g.cards || {})) + '</span></div>' +
+      '<div class="chipc" id="rc-props"><span class="v">' + esc(hitText(g.props)) + '</span><span class="k">PROPS ' + esc(rec(g.props || {})) + '</span></div>' +
+      '<div class="chipc" id="rc-profit"><span class="v' + (ex.profit > 0 ? ' up' : ex.profit < 0 ? ' down' : '') + '">' + esc(smoney(ex.profit)) + '</span><span class="k">FLAT $10 · EX SAME GAME</span></div></div>';
+    return h;
+  }
+  function resMatch(i) {
+    if (resUi.group !== 'all' && i.group !== resUi.group) return false;
+    if (resUi.week !== 'all' && String(i.week) !== String(resUi.week)) return false;
+    if (resUi.result === 'hit' && i.result !== 'hit') return false;
+    if (resUi.result === 'miss' && i.result !== 'miss') return false;
+    if (resUi.result === 'pending' && i.result !== 'pending') return false;
+    return true;
+  }
+  function resRow(i) {
+    const legs = (i.legs || []).length > 1 ? '<ul class="rlegs">' + i.legs.map((l) => '<li><span class="pill ' + resPillCls(l.result) + '">' + esc(resWord(l.result)) + '</span> ' + esc(l.text) + ' <span class="num muted">' + esc(price(l.price)) + '</span>' + (l.value != null ? ' <span class="muted">→ ' + esc(l.value) + '</span>' : '') + (l.game ? ' <span class="muted">' + esc(l.game) + '</span>' : '') + '</li>').join('') + '</ul>' : '';
+    const pcls = i.profit > 0 ? 'up' : i.profit < 0 ? 'down' : '';
+    return '<div class="card fc rrow" id="r-' + esc(i.id) + '" data-kind="' + esc(i.kind) + '" data-result="' + esc(i.result) + '"><div class="l1"><span class="pill ' + resPillCls(i.result) + ' rp">' + esc(resWord(i.result)) + '</span><span class="lb">' + esc(RS_KIND_LABEL[i.kind] || i.kind) + '</span><span class="lb">W' + esc(i.week) + '</span>' + (i.backfilled ? '<span class="lb fbl">backfilled</span>' : '') + '<span class="num rpf ' + pcls + '">' + esc(i.result === 'hit' || i.result === 'miss' ? smoney(i.profit) : '—') + '</span></div>' +
+      '<div class="mu">' + esc(i.label) + '</div><div class="ko">' + esc(i.game || '') + (i.kickoff ? ' · ' + esc(kick(i.kickoff)) : '') + '</div>' + legs +
+      (i.detail ? '<div class="small sec rdet">' + esc(i.detail) + (i.kind === 'sgp' && i.priced_at ? ' · ' + esc(i.priced_at) : '') + '</div>' : '') + '</div>';
+  }
+  function renderResults(w, d, err) {
+    const m = (d && d.meta) || {}, s = (d && d.summary) || {};
+    const subl = (m.weeks && m.weeks.length ? 'Weeks ' + esc(m.weeks[0]) + '–' + esc(m.weeks[m.weeks.length - 1]) : 'No weeks') + ' · graded ' + (m.built_at ? esc(tsShort(m.built_at)) : '—') + ' · flat $' + esc(m.stake != null ? m.stake : 10) + ' per item';
+    let html = '<div class="head"><div><h1>Results</h1><div class="subl" id="results-subl">' + subl + '</div></div></div>';
+    html += '<div class="banner info" id="banner-results"><b>A record, not a learning signal.</b> Every suggested card, prop pick, parlay slip and same-game ticket graded after the week on the final score or stat line. Parlay and same-game rows before 2026-11-29 were rebuilt as of each week\'s board (marked backfilled). Same-game dollar figures assume the straight price, which no book pays for same-game legs: read their hit rate, not their money.</div>';
+    const empty = !d || !(d.items || []).length;
+    if (empty) {
+      html += '<div class="empty" id="results-empty"><b>No results graded yet</b>' + (err ? 'The results file could not be read. ' : '') + esc(m.note || 'Nothing to show until make results has run on a published week.') + '</div>';
+      $main.innerHTML = html; window.scrollTo(0, 0); announce('results', w); state.rendered = { view: 'results', id: null };
+      return;
+    }
+    html += resTiles(s);
+    const weeks = (m.weeks || []).slice().reverse();
+    html += '<div class="pctl rctl"><div class="rpills" id="res-groups" role="group" aria-label="Kind">' + RS_GROUPS.map((x) => '<button type="button" data-g="' + x[0] + '" aria-pressed="' + (resUi.group === x[0] ? 'true' : 'false') + '" class="' + (resUi.group === x[0] ? 'on' : '') + '">' + esc(x[1]) + '</button>').join('') + '</div>' +
+      '<div class="rpills" id="res-results" role="group" aria-label="Result">' + RS_RESULTS.map((x) => '<button type="button" data-r="' + x[0] + '" aria-pressed="' + (resUi.result === x[0] ? 'true' : 'false') + '" class="' + (resUi.result === x[0] ? 'on' : '') + '">' + esc(x[1]) + '</button>').join('') + '</div>' +
+      '<label class="small sec" for="res-week">Week</label><select id="res-week" class="btn" aria-label="Week"><option value="all"' + (resUi.week === 'all' ? ' selected' : '') + '>All weeks</option>' + weeks.map((x) => '<option value="' + esc(x) + '"' + (String(resUi.week) === String(x) ? ' selected' : '') + '>Week ' + esc(x) + '</option>').join('') + '</select></div>';
+    html += '<div class="panel" id="res-charts"><div class="ph"><h2>' + ICON.chart + 'Charts</h2><span class="sub">drawn from the graded record</span></div><div class="pb"><div class="charts">' +
+      barsHitRate(s.kinds || {}) + linesCumulative(s.by_week || []) + mirrorWeeks(s.by_week || [], resUi.group) + barsTiers(s.by_tier || {}) + '</div></div></div>';
+    const rows = (d.items || []).filter(resMatch);
+    const shown = rows.slice(0, resUi.shown);
+    html += '<div class="panel" id="res-list"><div class="ph"><h2>' + ICON.list + 'Every suggestion</h2><span class="sub" id="res-count">' + esc(rows.length) + ' of ' + esc((d.items || []).length) + ' · newest week first</span></div><div class="pb">';
+    html += rows.length ? '<div class="rrows">' + shown.map(resRow).join('') + '</div>' : '<div class="empty" id="res-none">No item matches that filter.</div>';
+    if (rows.length > shown.length) html += '<button type="button" class="btn" id="res-more">Show ' + Math.min(RS_PAGE, rows.length - shown.length) + ' more</button>';
+    html += '</div></div>';
+    $main.innerHTML = html;
+    $main.querySelectorAll('#res-groups button').forEach((b) => b.addEventListener('click', () => { resUi.group = b.getAttribute('data-g'); resUi.shown = RS_PAGE; state.keepScroll = window.scrollY; renderResults(w, d, null); }));
+    $main.querySelectorAll('#res-results button').forEach((b) => b.addEventListener('click', () => { resUi.result = b.getAttribute('data-r'); resUi.shown = RS_PAGE; state.keepScroll = window.scrollY; renderResults(w, d, null); }));
+    const sel = document.getElementById('res-week');
+    if (sel) sel.addEventListener('change', () => { resUi.week = sel.value; resUi.shown = RS_PAGE; state.keepScroll = window.scrollY; renderResults(w, d, null); });
+    const more = document.getElementById('res-more');
+    if (more) more.addEventListener('click', () => { resUi.shown += RS_PAGE; state.keepScroll = window.scrollY; renderResults(w, d, null); });
+    window.scrollTo(0, state.keepScroll != null ? state.keepScroll : 0);
+    state.keepScroll = null;
+    announce('results', w);
+    state.rendered = { view: 'results', id: null };
+  }
+  function viewResults() {
+    setNav('results');
+    const latest = latestId();
+    const go = (w) => {
+      renderChrome(w);
+      fetchJSON(RESULTS_FILE).then((d) => { resUi.d = d; renderResults(w, d, null); }).catch((err) => renderResults(w, null, err));
+    };
+    (latest ? loadWeek(latest) : Promise.resolve(null)).then(go).catch(() => go(null));
+  }
+
   // ------------------------------------------------------------ failure + the bets.js hook
   function fail(err) {
     state.rendered = null;
@@ -1205,6 +1580,8 @@
     if (page === 'angles') return viewAngles();
     if (page === 'ledger') return viewLedger();
     if (page === 'props') return viewProps(p[1] || null);
+    if (page === 'parlays') return viewParlays();   // SPRINT 2026-11-29 PARLAYS TAB
+    if (page === 'results') return viewResults();   // SPRINT 2026-11-29c RESULTS TRACKER
     if (page === 'system') return viewSystem(p[1] || null);
     location.replace('#/week');
   }
