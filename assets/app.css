@@ -678,7 +678,7 @@ details.sgpg .slips { padding: 6px 0 10px; }
    Results view only (#/results): tiles, filters, four inline-SVG charts, the graded list. The four series colours are their
    own tokens, validated (dataviz six checks, dark surface #0F2B52): L 0.48-0.67, chroma >= 0.1, CVD dE >= 15, contrast >= 3:1.
    Green / red stay status (HIT / MISS), always beside the word. No raw hex outside this block's :root. */
-:root { --rs-cards: #3D7EFF; --rs-props: #1FA590; --rs-parlays: #9C6BFF; --rs-sgp: #D4609E; }
+:root { --rs-cards: #3D7EFF; --rs-card-possible: #8DB6FF; --rs-props: #1FA590; --rs-parlays: #9C6BFF; --rs-sgp: #D4609E; }
 .rtiles .kpi .v .up, .rchips .chipc .v.up { color: var(--positive); }
 .rtiles .kpi .v .down, .rchips .chipc .v.down { color: var(--danger); }
 .rctl { align-items: center; }
@@ -701,14 +701,21 @@ figure.chart svg.cv { display: block; width: 100%; height: auto; max-width: 560p
 .cv .ln-cards, .cv .pt-cards { stroke: var(--rs-cards); fill: none; }
 .cv .ln-props, .cv .pt-props { stroke: var(--rs-props); fill: none; }
 .cv .ln-parlays, .cv .pt-parlays { stroke: var(--rs-parlays); fill: none; }
+/* RESULTS SPLIT 2026-12-03: BET cards solid in the cards blue, Possible cards dashed in a lighter blue with a square end point */
+.cv .ln-card_bet, .cv .pt-card_bet { stroke: var(--rs-cards); fill: none; }
+.cv .ln-card_possible, .cv .pt-card_possible { stroke: var(--rs-card-possible); fill: none; }
+.cv polyline.ln-card_possible { stroke-dasharray: 6 4; stroke-linecap: butt; }
 .cv .ln-sgp, .cv .pt-sgp { stroke: var(--rs-sgp); fill: none; }
 .cv circle.pt { fill: var(--surface-soft); stroke-width: 2; }
+.cv rect.pt { fill: var(--surface-soft); stroke-width: 2; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 6px 0 2px; font-size: 12px; color: var(--text-secondary); }
 .legend .lg { display: inline-flex; align-items: center; gap: 6px; }
 .legend .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; }
 .legend .sw-cards { background: var(--rs-cards); }
 .legend .sw-props { background: var(--rs-props); }
 .legend .sw-parlays { background: var(--rs-parlays); }
+.legend .sw-card_bet { background: var(--rs-cards); }
+.legend .sw-card_possible { background: repeating-linear-gradient(90deg, var(--rs-card-possible) 0 4px, transparent 4px 6px); height: 3px; border-radius: 0; }
 .legend .sw-sgp { background: var(--rs-sgp); }
 .legend .sw-hit { background: var(--positive); }
 .legend .sw-miss { background: var(--danger); }

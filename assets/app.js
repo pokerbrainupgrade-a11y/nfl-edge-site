@@ -1361,7 +1361,9 @@
   const RS_RESULTS = [['all', 'All'], ['hit', 'Hits'], ['miss', 'Misses'], ['pending', 'Pending']];
   const RS_KIND_LABEL = { card_bet: 'BET card', card_possible: 'POSSIBLE BET card', prop: 'Prop pick', prop_baseline: 'Prop (baseline)', parlay_good_chance: 'Good Chance parlay',
                           parlay_medium_shot: 'Medium Shot parlay', parlay_long_shot: 'Long Shot parlay', sgp: 'Same-game ticket' };
-  const RS_SERIES = [['cards', 'Cards'], ['props', 'Props'], ['parlays', 'Parlays']];   // same-game money is hypothetical: it stays off the money chart
+  // [key in by_week[].cumulative, name, end-label name]. BET and POSSIBLE cards are two lines (SPRINT 2026-12-03 RESULTS SPLIT);
+  // same-game money is hypothetical: it stays off the money chart
+  const RS_SERIES = [['card_bet', 'BET cards', 'BET'], ['card_possible', 'Possible cards', 'Possible'], ['props', 'Props', 'Props'], ['parlays', 'Parlays', 'Parlays']];
   const RS_SHORT = { card_bet: 'BET card', card_possible: 'POSSIBLE card', prop: 'Prop', prop_baseline: 'Prop (base)', parlay_good_chance: 'Good Chance', parlay_medium_shot: 'Medium Shot', parlay_long_shot: 'Long Shot', sgp: 'Same game' };
   const RS_PAGE = 60;
   const resUi = { d: null, err: null, group: 'all', week: 'all', result: 'all', shown: RS_PAGE };
@@ -1393,11 +1395,12 @@
       rows.map((r) => '<tr><td>' + esc(RS_KIND_LABEL[r.k]) + '</td><td class="num">' + esc(r.s.n) + '</td><td class="num">' + esc(r.s.hits) + '</td><td class="num">' + esc(r.s.misses) + '</td><td class="num">' + esc(hitText(r.s)) + '</td><td class="num">' + esc(smoney(r.s.profit)) + '</td></tr>').join('') + '</tbody></table>';
     return chartWrap('ch-hit', 'Hit rate by kind', 'share of decided items that hit; pushes and pending excluded', g, t);
   }
-  // cumulative flat-$10 profit by week: one line per group, legend + direct end labels (identity never by colour alone)
+  // cumulative flat-$10 profit by week: BET cards, Possible cards, Props, Parlays; legend + direct end labels + a dash and point shape
+  // for Possible cards (identity never by colour alone)
   function linesCumulative(byWeek) {
     const weeks = byWeek.map((w) => w.week);
     if (!weeks.length) return '';
-    const W = 360, H = 190, left = 44, right = 84, top = 12, bottom = 24;
+    const W = 360, H = 190, left = 44, right = 112, top = 12, bottom = 24, gap = 16;
     const vals = [].concat.apply([], RS_SERIES.map((s) => byWeek.map((w) => Number((w.cumulative || {})[s[0]] || 0))));
     let lo = Math.min(0, Math.min.apply(null, vals)), hi = Math.max(0, Math.max.apply(null, vals));
     if (hi === lo) hi = lo + 10;
@@ -1405,14 +1408,30 @@
     const y = (v) => top + (H - top - bottom) * (1 - (v - lo) / (hi - lo));
     let g = '<svg class="cv" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Cumulative flat $10 profit by week">';
     const ticks = [lo, 0, hi].filter((v, i, a) => a.indexOf(v) === i);
-    ticks.forEach((v) => { g += '<line class="' + (v === 0 ? 'axis' : 'grid') + '" x1="' + left + '" y1="' + y(v).toFixed(1) + '" x2="' + (W - right) + '" y2="' + y(v).toFixed(1) + '"/><text class="tick" x="' + (left - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end">' + svgEsc(smoney(v).replace('.00', '')) + '</text>'; });
-    weeks.forEach((w, i) => { g += '<text class="tick" x="' + x(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">W' + w + '</text>'; });
-    RS_SERIES.forEach((s) => {
-      const pts = byWeek.map((w, i) => [x(i), y(Number((w.cumulative || {})[s[0]] || 0))]);
+    // axis ticks in whole dollars so "+$464.89" never runs past the left edge; week labels thin to every second (the last week always
+    // labelled) once they sit closer than 24 units, so W10 W11 W12 W13 never run together on a phone; the table view lists every week
+    const wdollar = (v) => (v < 0 ? '−' : v > 0 ? '+' : '') + '$' + Math.abs(Math.round(v));
+    ticks.forEach((v) => { g += '<line class="' + (v === 0 ? 'axis' : 'grid') + '" x1="' + left + '" y1="' + y(v).toFixed(1) + '" x2="' + (W - right) + '" y2="' + y(v).toFixed(1) + '"/><text class="tick" x="' + (left - 6) + '" y="' + (y(v) + 4).toFixed(1) + '" text-anchor="end">' + svgEsc(wdollar(v)) + '</text>'; });
+    const wstep = weeks.length > 1 ? Math.max(1, Math.ceil(24 / ((W - left - right) / (weeks.length - 1)))) : 1;
+    weeks.forEach((w, i) => { if ((weeks.length - 1 - i) % wstep === 0) g += '<text class="tick" x="' + x(i).toFixed(1) + '" y="' + (H - 8) + '" text-anchor="middle">W' + w + '</text>'; });
+    // end labels: stacked at least `gap` apart (top to bottom in value order) and kept inside the plot, so close lines never overprint.
+    // Pass 1 pushes each label down below the one above it (the first no higher than `top`); pass 2 walks back up from the floor
+    // (H - bottom), lifting a label only as far as the one below it needs. Only a crowded cluster moves: a lone high label stays at
+    // its own line (Codex P2: shifting every label by the bottom overrun put BET +9.09 above the chart when the rest ended at 0).
+    // Four labels x 16 units fit in the 154-unit plot, so neither pass can push a label past the other bound.
+    const ends = RS_SERIES.map((s) => ({ s: s, v: Number((byWeek[byWeek.length - 1].cumulative || {})[s[0]] || 0) }));
+    ends.forEach((e) => { e.ly = y(e.v); });
+    const order = ends.slice().sort((a, b) => a.ly - b.ly);
+    order.forEach((e, i) => { e.ly = Math.max(e.ly, i ? order[i - 1].ly + gap : top); });
+    for (let i = order.length - 1; i >= 0; i--) order[i].ly = Math.min(order[i].ly, i === order.length - 1 ? H - bottom : order[i + 1].ly - gap);
+    ends.forEach((e) => {
+      const s = e.s, pts = byWeek.map((w, i) => [x(i), y(Number((w.cumulative || {})[s[0]] || 0))]);
       g += '<polyline class="ln ln-' + s[0] + '" points="' + pts.map((p) => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '"><title>' + svgEsc(s[1]) + '</title></polyline>';
-      const last = pts[pts.length - 1], lastV = Number((byWeek[byWeek.length - 1].cumulative || {})[s[0]] || 0);
-      g += '<circle class="pt pt-' + s[0] + '" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="4"/>' +
-        '<text class="lbl" x="' + (last[0] + 8).toFixed(1) + '" y="' + (last[1] + 4).toFixed(1) + '">' + svgEsc(s[1]) + ' ' + svgEsc(smoney(lastV).replace('.00', '')) + '</text>';
+      const last = pts[pts.length - 1];
+      g += (s[0] === 'card_possible'
+        ? '<rect class="pt pt-' + s[0] + '" x="' + (last[0] - 3.5).toFixed(1) + '" y="' + (last[1] - 3.5).toFixed(1) + '" width="7" height="7"/>'
+        : '<circle class="pt pt-' + s[0] + '" cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="4"/>') +
+        '<text class="lbl lbl-' + s[0] + '" x="' + (last[0] + 8).toFixed(1) + '" y="' + (e.ly + 4).toFixed(1) + '">' + svgEsc(s[2]) + ' ' + svgEsc(smoney(e.v).replace('.00', '')) + '</text>';
     });
     g += '</svg><div class="legend">' + RS_SERIES.map((s) => '<span class="lg"><i class="sw sw-' + s[0] + '"></i>' + esc(s[1]) + '</span>').join('') + '</div>';
     const t = '<table class="tbl"><thead><tr><th>Week</th>' + RS_SERIES.map((s) => '<th class="num">' + esc(s[1]) + '</th>').join('') + '</tr></thead><tbody>' +
