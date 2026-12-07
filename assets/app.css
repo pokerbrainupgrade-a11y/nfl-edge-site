@@ -672,6 +672,16 @@ details.base[open] > summary::before { transform: rotate(90deg); }
 .sgpt .qv.down { color: var(--danger); }
 details.sgpg > summary .mu { font-weight: 800; font-size: 15px; color: var(--text); }
 details.sgpg .slips { padding: 6px 0 10px; }
+/* SPRINT 2026-12-06 MILLIONAIRE MAKER: the ticket (#millionaire) is one slip card; its legs sit two or three across on a wide screen */
+.mill .millh { font-size: 22px; line-height: 30px; font-weight: 800; color: var(--text); margin-top: 8px; overflow-wrap: anywhere; }
+.mill .millh b { font-family: var(--mono); font-weight: 600; }
+.mill .legs { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); column-gap: 20px; }
+.mill .leg .lw { margin-top: 2px; overflow-wrap: anywhere; }
+.mill .leg .lw .num { font-family: var(--mono); color: var(--text); }
+#millionaire-checks b { color: var(--text); }
+#millionaire-checks ol { margin: 4px 0 0; padding-left: 20px; }
+#millionaire-math { margin: 10px 0 0; }
+@media (max-width: 767px) { .mill .legs { grid-template-columns: minmax(0, 1fr); } }
 /* ============================================================ SPRINT 2026-11-29 PARLAYS TAB — END */
 
 /* ============================================================ SPRINT 2026-11-29c RESULTS TRACKER — BEGIN

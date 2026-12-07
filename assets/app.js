@@ -1172,7 +1172,7 @@
   const PARLAYS_FILE = 'data/parlays.json';
   const TIER_ORDER = ['good_chance', 'medium_shot', 'long_shot'];
   const TIER_FALLBACK = { good_chance: 'Good Chance', medium_shot: 'Medium Shot', long_shot: 'Long Shot' };
-  const parlayUi = { book: null, d: null };
+  const parlayUi = { book: null, d: null, section: 'all' };
   const money = (v) => v == null || isNaN(v) ? '—' : '$' + Number(v).toFixed(2);
   const slipCount = (tiers) => TIER_ORDER.reduce((n, k) => n + ((tiers && tiers[k]) || []).length, 0);
   // the default book is the FIRST book (in the file's order) that holds any slip; a visit's own choice is kept
@@ -1220,17 +1220,32 @@
     const limit = (w && w.rules && w.rules.stale_after_hours) || PROPS_STALE_HOURS;
     return { age: age, limit: limit, stale: age != null && age > limit, when: tsShort(m.pull_at) };
   }
+  const bookPills = (books, book, count) => '<div class="rpills bookpills" id="parlays-books" role="group" aria-label="Book">' + books.map((b) => {
+    const n = count(b);
+    return '<button type="button" id="pb-' + esc(b) + '" data-book="' + esc(b) + '" aria-pressed="' + (b === book ? 'true' : 'false') + '" class="' + (b === book ? 'on' : '') + '">' + esc(bookName(b)) + (n == null ? '' : ' <span class="n">' + esc(n) + '</span>') + '</button>';
+  }).join('') + '</div>';
+  const focusId = (id) => { const el = document.getElementById(id); if (el) el.focus({ preventScroll: true }); };   // a re-render drops keyboard focus
+  function bindBooks(w, d, err) {
+    $main.querySelectorAll('#parlays-books button').forEach((b) => b.addEventListener('click', () => { parlayUi.book = b.getAttribute('data-book'); state.keepScroll = window.scrollY; renderParlays(w, d, err); focusId('pb-' + parlayUi.book); }));
+  }
   function renderParlays(w, d, err) {
     const m = (d && d.meta) || {};
     const subl = (m.week != null ? 'Week ' + esc(m.week) : 'Week —') + ' · prices captured ' + (m.pull_at ? esc(tsShort(m.pull_at)) : '—') + ' · rule ' + esc(m.rule_version || '—');
     let html = '<div class="head"><div><h1>Parlays</h1><div class="subl" id="parlays-subl">' + subl + '</div></div></div>';
     html += '<div class="banner info" id="banner-parlays-research"><b>Research only.</b> ' + esc((m.banner || PROPS_BANNER).replace(/^Research only\.\s*/, '')) +
-      ' Even a Good Chance slip loses most of the time: every number here is the props model\'s own chance of each leg, multiplied once per leg, against what the book\'s price needs.</div>';
+      ' Even a Good Chance slip loses most of the time: outside the Millionaire Maker, every number here is the props model\'s own chance of each leg, multiplied once per leg, against what the book\'s price needs.</div>';
     const empty = !d || !m.pull_stamp;
     if (empty) {
       html += '<div class="empty" id="parlays-empty"><b>No parlays built yet</b>' + (err ? 'The parlays file could not be read. ' : '') + esc(m.note || 'Nothing to show until a prop pull is on disk and the board is built.') + '</div>';
+      // the Millionaire Maker has its own file: with no slips on the page it still shows its ticket (with the book switcher) or its reason
+      const mb = millBooks(), tickets = mb.filter((b) => (millUi.d.books[b] || {}).ticket);
+      const book = mb.indexOf(parlayUi.book) >= 0 ? parlayUi.book : tickets[0] || mb[0] || null;
+      if (tickets.length) html += bookPills(mb, book, () => null);
+      html += millPanel(book);
       $main.innerHTML = html;
-      window.scrollTo(0, 0);
+      bindBooks(w, d, err);
+      window.scrollTo(0, state.keepScroll != null ? state.keepScroll : 0);
+      state.keepScroll = null;
       announce('parlays', w);
       state.rendered = { view: 'parlays', id: null };
       return;
@@ -1242,13 +1257,18 @@
     parlayUi.book = book;
     const c = m.candidates || {};
     html += '<div class="asofline" id="parlays-asof">Prop prices captured ' + esc(tsFull(m.pull_at)) + ' · pull ' + esc(stamp(m.pull_stamp)) + (c.positive_edge != null ? ' · ' + esc(fmtN(c.positive_edge)) + ' positive-edge legs across ' + esc(books.map(bookName).join(', ')) : '') + (m.week != null ? ' · week ' + esc(m.week) : '') + '</div>';
-    html += '<div class="rpills bookpills" id="parlays-books" role="group" aria-label="Book">' + books.map((b) => '<button type="button" id="pb-' + esc(b) + '" data-book="' + esc(b) + '" aria-pressed="' + (b === book ? 'true' : 'false') + '" class="' + (b === book ? 'on' : '') + '">' + esc(bookName(b)) + ' <span class="n">' + esc(slipCount((d.books || {})[b])) + '</span></button>').join('') + '</div>';
-    html += '<p class="small sec" id="parlays-rule">One book per slip, one leg per game, one leg per player, positive model edge only; the slip shown is the highest-chance combination inside each odds window. "Pays" is the total back on the stake, stake included. Books round each leg on their own, so the posted parlay price can differ by a few numbers.</p>';
-    TIER_ORDER.forEach((k) => { html += tierPanel(d, book, k); });
-    html += sgpPanel(book);
+    html += bookPills(books, book, (b) => slipCount((d.books || {})[b]));
+    const sec = parlayUi.section, show = (k) => sec === 'all' || sec === k;
+    html += '<div class="rpills bookpills" id="parlays-sections" role="group" aria-label="Section">' + [['all', 'All']].concat(TIER_ORDER.map((k) => [k, TIER_FALLBACK[k]]), [['millionaire', 'Millionaire Maker']])
+      .map((x) => '<button type="button" id="ps-' + x[0] + '" data-section="' + x[0] + '" aria-pressed="' + (x[0] === sec ? 'true' : 'false') + '" class="' + (x[0] === sec ? 'on' : '') + '">' + esc(x[1]) + '</button>').join('') + '</div>';
+    if (sec !== 'millionaire') html += '<p class="small sec" id="parlays-rule">One book per slip, one leg per game, one leg per player, positive model edge only; the slip shown is the highest-chance combination inside each odds window. "Pays" is the total back on the stake, stake included. Books round each leg on their own, so the posted parlay price can differ by a few numbers.</p>';
+    TIER_ORDER.forEach((k) => { if (show(k)) html += tierPanel(d, book, k); });
+    if (show('millionaire')) html += millPanel(book);
+    if (sec === 'all') html += sgpPanel(book);
     $main.innerHTML = html;
     bindSgp();
-    $main.querySelectorAll('#parlays-books button').forEach((b) => b.addEventListener('click', () => { parlayUi.book = b.getAttribute('data-book'); state.keepScroll = window.scrollY; renderParlays(w, d, null); }));
+    bindBooks(w, d, null);
+    $main.querySelectorAll('#parlays-sections button').forEach((b) => b.addEventListener('click', () => { parlayUi.section = b.getAttribute('data-section'); state.keepScroll = window.scrollY; renderParlays(w, d, null); focusId('ps-' + parlayUi.section); }));
     window.scrollTo(0, state.keepScroll != null ? state.keepScroll : 0);
     state.keepScroll = null;
     announce('parlays', w);
@@ -1261,9 +1281,44 @@
       renderChrome(w);
       // the same-game file is optional like the parlays file: a missing one leaves the section saying so and the tiers untouched
       const sgpLoad = fetchJSON(SGP_FILE).then((s) => { sgpUi.d = s; sgpUi.err = null; }).catch((err) => { sgpUi.d = null; sgpUi.err = err; });
-      sgpLoad.then(() => fetchJSON(PARLAYS_FILE)).then((d) => { parlayUi.d = d; renderParlays(w, d, null); }).catch((err) => renderParlays(w, null, err));
+      const millLoad = fetchJSON(MILL_FILE).then((x) => { millUi.d = x; millUi.err = null; }).catch((err) => { millUi.d = null; millUi.err = err; });
+      Promise.all([sgpLoad, millLoad]).then(() => fetchJSON(PARLAYS_FILE)).then((d) => { parlayUi.d = d; renderParlays(w, d, null); }).catch((err) => renderParlays(w, null, err));
     };
     (latest ? loadWeek(latest) : Promise.resolve(null)).then(go).catch(() => go(null));
+  }
+
+  // ------------------------------------------------------------ Millionaire Maker (#millionaire) — SPRINT 2026-12-06 MILLIONAIRE MAKER
+  // Read-only from data/millionaire.json (src/millionaire.py: one 6-leg ticket per book, price-shopped, no model). Every number
+  // is the file's; no edge and no model chance exists for it. No ticket = the file's reason, never a blank panel. A ticket whose
+  // first game has started says so (the page can be open hours after the build).
+  const MILL_FILE = 'data/millionaire.json';
+  const millUi = { d: null, err: null };
+  const millBooks = () => (millUi.d && millUi.d.books && ((millUi.d.meta || {}).books || Object.keys(millUi.d.books))) || [];
+  const dollars = (v) => v == null || isNaN(v) ? '—' : '$' + Math.floor(Number(v)).toLocaleString('en-US');   // whole dollars, never rounded up
+  function millLeg(l) {
+    return '<li class="leg"><div class="lh"><span class="lp">' + esc(l.player) + '</span><span class="lpr num">' + esc(price(l.price)) + '</span></div>' +
+      '<div class="lm">' + esc(l.label) + '</div><div class="lg">' + esc(l.game) + ' · ' + esc(kick(l.kickoff)) + '</div>' +
+      '<div class="lw">Typical price elsewhere <span class="num">' + esc(price(l.median_other_price)) + '</span></div>' +
+      // a quarterback handles every snap: his carries + targets would read as "1 touch a game"
+      '<div class="lw">Plays ' + esc(Math.round(l.snap_pct_last3)) + '% of snaps, ' + (l.position === 'QB' ? 'quarterback' : esc(l.touches_last3) + ' touches a game') + '</div>' +
+      '<div class="lw">Hit this in ' + esc(l.hit_games) + ' of ' + esc(l.games_played) + ' games</div></li>';
+  }
+  function millPanel(book) {
+    const d = millUi.d, m = (d && d.meta) || {}, rule = m.rule || {}, e = ((d && d.books) || {})[book] || {}, t = e.ticket;
+    let h = '<div class="panel ptier" id="millionaire"><div class="ph"><h2>' + ICON.target.replace('<svg', '<svg aria-hidden="true"') + '<span class="t">Millionaire Maker</span></h2>' +
+      (rule.legs ? '<span class="sub tw">' + esc(rule.legs) + ' legs, one per game; $' + esc(rule.stake) + ' pays ' + esc(dollars(rule.payout_min)) + ' to ' + esc(dollars(rule.payout_max)) + '</span>' : '') + '</div><div class="pb">';
+    if (!t) h += '<div class="empty" id="millionaire-empty"><b>No Millionaire Maker ticket' + (book ? ' at ' + esc(bookName(book)) : '') + '.</b>' + esc(e.reason || (millUi.err ? 'The ticket file could not be read.' : 'Nothing has been built yet.')) + '</div>';
+    else {
+      if (Date.parse(t.earliest_kickoff) <= Date.now()) h += '<div class="banner warn" id="millionaire-started"><b>A game on this ticket has already kicked off.</b> It can no longer be placed as shown.</div>';
+      h += '<div class="card slip mill" id="mill-' + esc(t.id) + '"><div class="sl1"><span class="lb">' + esc(t.n_legs) + ' legs</span><span class="lb">' + esc(bookName(t.book)) + '</span></div>' +
+        '<div class="millh">$' + esc(rule.stake) + ' pays <b class="num">' + esc(dollars(t.pays_on_10)) + '</b></div><div class="pay">Combined odds <b class="num">+' + esc(fmtN(t.american)) + '</b></div>' +
+        '<ol class="legs">' + (t.legs || []).map(millLeg).join('') + '</ol>' +
+        '<p class="why" id="millionaire-honest">Market puts this at about 1 in ' + esc(fmtN(t.market_chance_1_in)) + '. The system does not price touchdowns - this ticket is price-shopped, not model-built. Entertainment stake.</p>' +
+        '<div class="why" id="millionaire-checks"><b>Before placing</b><ol><li>These prices are from ' + esc(tsShort(m.pull_at)) + '. Books move them.</li><li>The slip’s “to win” must read at or above ' + esc(dollars(rule.payout_min)) + '.</li>' +
+        '<li>A leg missing from the book’s app means the player is out.</li>' + (m.note ? '<li>' + esc(m.note) + '</li>' : '') + '</ol></div></div>';
+    }
+    if (m.math) h += '<p class="small muted" id="millionaire-math">' + esc(m.math) + '</p>';
+    return h + '</div></div>';
   }
 
   // ------------------------------------------------------------ Same Game section (#sgp) — SPRINT 2026-11-29b SAME GAME PARLAY
