@@ -1182,21 +1182,39 @@
     const first = books.find((b) => slipCount((d.books || {})[b]));
     return first || books[0] || null;
   }
-  function legRow(l) {
+  function legRow(l, pays) {
     const p = l.anchored_pct != null ? l.anchored_pct : l.model_pct;
     const cls = p == null || l.breakeven_pct == null ? '' : Number(p) > Number(l.breakeven_pct) ? 'up' : 'down';
     return '<li class="leg"><div class="lh"><span class="lp">' + esc(l.player) + '</span><span class="lpr num">' + esc(price(l.price)) + '</span></div>' +
       '<div class="lm">' + esc(cap1(String(l.side || '').toLowerCase())) + ' <span class="num">' + esc(l.line) + '</span> ' + esc(l.label || l.market) + (l.pick_kind === 'rung' ? ' <span class="lb">alt line</span>' : '') + '</div>' +
-      '<div class="lg">' + esc(l.game) + ' · ' + esc(kick(l.kickoff)) + '</div>' +
+      '<div class="lg">' + esc(l.game) + ' · ' + esc(kick(l.kickoff)) + '</div>' + (pays || '') +
       '<div class="lv"><span class="bub2 ' + cls + '">model ' + esc(pct(p)) + '</span><span class="bub2">needs ' + esc(pct(l.breakeven_pct)) + '</span></div></li>';
+  }
+  // PARLAY PAYOUT (2026-12-06): how to place a ticket and which book pays most for the same legs, both from the file. A file
+  // written before those fields existed shows neither.
+  const placeChip = (t) => t.placement ? '<div class="placerow"><span class="lb place ' + esc(t.placement) + '">Place as: ' + esc(t.placement.toUpperCase()) + '</span></div>' : '';
+  function bestLine(t, fmt) {
+    const b = t.books_priced || [];
+    if (!b.length) return '';
+    const text = b.length === 1 ? 'Only ' + bookName(t.book) + ' quotes every leg at these lines.'
+      : t.gain_vs_this_book_on_10 > 0 ? 'Pays most at ' + bookName(t.best_book) + ': +' + fmtN(t.best_american) + ' (' + fmt(t.best_pays_on_10) + ' on $10). ' + fmt(t.gain_vs_this_book_on_10) + ' more than here.' : 'Best price is here.';
+    // the comparison prices one straight bet; a Trixie's doubles can pay more at a different book (Codex P2)
+    return '<div class="bestb">' + (t.placement === 'trixie' && b.length > 1 ? 'All three as one straight bet: ' : '') + esc(text) + (b.length > 1 ? '<div class="num">' + b.slice(0, 3).map((x) => esc(bookName(x.book)) + ' +' + esc(fmtN(x.american))).join(' · ') + '</div>' : '') + '</div>';
+  }
+  function trixieBlock(s) {
+    const n = (id) => (s.legs || []).findIndex((l) => l.id === id) + 1, each = s.placement_stake_total / s.lines.length;
+    return '<div class="trixie"><div>4 bets of $' + esc(each) + ', $' + esc(s.placement_stake_total) + ' total. In the app: Round Robin, by 2s and 3s.</div><ul>' +
+      s.lines.map((x) => '<li><span>Legs ' + esc(x.legs.map(n).join(' + ')) + ' <span class="num muted">' + esc(price(x.american)) + '</span></span><span>returns <b class="num">' + esc(money(x.returns_on_line_stake)) + '</b></span></li>').join('') + '</ul>' +
+      '<div>Any two legs hit: returns <b class="num">' + esc(money(s.returns_if_two_hit_min)) + '</b> to <b class="num">' + esc(money(s.returns_if_two_hit_max)) + '</b> on $' + esc(s.placement_stake_total) + '. All three: returns <b class="num">' + esc(money(s.returns_if_all_hit)) + '</b>.</div>' +
+      (s.returns_if_two_hit_max < s.placement_stake_total ? '<div class="short">Two hits do not win back the $' + esc(s.placement_stake_total) + ' on this one.</div>' : '') + '</div>';
   }
   function slipCard(s) {
     const mcls = s.model_pct == null || s.market_pct == null ? '' : Number(s.model_pct) > Number(s.market_pct) ? 'up' : 'down';
     const s10 = s.stake_10 || {}, s25 = s.stake_25 || {};
     return '<div class="card slip' + (s.fallback ? ' fb' : '') + '" id="slip-' + esc(s.id) + '" data-tier="' + esc(s.tier) + '"><div class="sl1"><span class="lb">' + esc(s.n_legs) + ' legs</span><span class="lb">' + esc(bookName(s.book)) + '</span>' + (s.fallback ? '<span class="lb fbl">shortest available</span>' : '') +
-      '<span class="odds num">' + esc(price(s.american)) + '</span></div>' +
-      '<div class="pay"><span class="p10">$10 pays <b class="num">' + esc(money(s10.returns)) + '</b></span> <span class="muted">(to win ' + esc(money(s10.profit)) + ')</span> · <span class="p25">$25 pays <b class="num">' + esc(money(s25.returns)) + '</b></span></div>' +
-      '<ol class="legs">' + (s.legs || []).map(legRow).join('') + '</ol>' +
+      '<span class="odds num">' + esc(price(s.american)) + '</span></div>' + placeChip(s) +
+      (s.placement === 'trixie' ? trixieBlock(s) : '<div class="pay"><span class="p10">$10 pays <b class="num">' + esc(money(s10.returns)) + '</b></span> <span class="muted">(to win ' + esc(money(s10.profit)) + ')</span> · <span class="p25">$25 pays <b class="num">' + esc(money(s25.returns)) + '</b></span></div>') + bestLine(s, money) +
+      '<ol class="legs">' + (s.legs || []).map((l) => legRow(l)).join('') + '</ol>' +
       '<div class="mvn slipmvn"><span class="bub2 ' + mcls + '">model ' + esc(pct(s.model_pct)) + '</span><span class="bub2">market ' + esc(pct(s.market_pct)) + '</span><span class="small muted">decimal ' + esc(s.decimal != null ? Number(s.decimal).toFixed(2) : '—') + '</span></div>' +
       '<div class="mbar" aria-hidden="true"><i class="' + mcls + '" style="width:' + Math.max(0, Math.min(100, Number(s.model_pct) || 0)) + '%"></i><b style="left:' + Math.max(0, Math.min(100, Number(s.market_pct) || 0)) + '%"></b></div>' +
       '<p class="why">' + esc(s.why || '') + '</p></div>';
@@ -1207,12 +1225,24 @@
     const slips = tiers[k] || [], note = (tiers.notes || {})[k];
     let h = '<div class="panel ptier" id="tier-' + esc(k) + '"><div class="ph"><h2>' + ICON.list.replace('<svg', '<svg aria-hidden="true"') + '<span class="t">' + esc(meta.label || TIER_FALLBACK[k] || k) + '</span><span class="bub">' + esc(slips.length) + '</span></h2>' +
       '<span class="sub tw">' + esc(meta.words || '') + '</span></div><div class="pb">';
+    const pwhy = ((d.meta || {}).placement || {}).why;
+    if (slips.length && pwhy) h += '<p class="small muted placewhy">' + esc(pwhy) + '</p>';
     if (!slips.length) h += '<div class="empty" id="empty-' + esc(k) + '"><b>No ' + esc(meta.label || TIER_FALLBACK[k] || k) + ' slip at ' + esc(bookName(book)) + '.</b>' + esc(note || 'Nothing fits this window in the newest pull.') + '</div>';
     else {
       h += '<div class="slips">' + slips.map(slipCard).join('') + '</div>';
       if (note) h += '<div class="note small muted" id="note-' + esc(k) + '">' + esc(note) + '</div>';
     }
     return h + '</div></div>';
+  }
+  // LONG LEGS SINGLES 2026-12-06: the book's best long-priced legs, each its own bet. A file from before them has no `singles`: no panel.
+  function singlesPanel(d, book) {
+    const bk = (d.books || {})[book] || {}, rows = bk.singles, note = (bk.notes || {}).singles, why = ((d.meta || {}).singles || {}).singles_why;
+    if (!rows) return '';
+    return '<div class="panel ptier" id="singles"><div class="ph"><h2>' + ICON.list.replace('<svg', '<svg aria-hidden="true"') + '<span class="t">Best long legs - bet each on its own</span><span class="bub">' + esc(rows.length) + '</span></h2></div><div class="pb">' +
+      (why ? '<p class="small muted placewhy">' + esc(why) + '</p>' : '') +
+      (rows.length ? '<div class="card slip solo">' + placeChip(rows[0]) + '<ol class="legs">' + rows.map((l) => legRow(l, '<div class="lw">$' + esc(l.placement_stake_total) + ' pays <b class="num">' + esc(money(l.pays)) + '</b></div>')).join('') + '</ol></div>' +
+        (note ? '<div class="note small muted" id="note-singles">' + esc(note) + '</div>' : '')
+        : '<div class="empty" id="empty-singles"><b>No long legs at ' + esc(bookName(book)) + '.</b>' + esc(note || '') + '</div>') + '</div></div>';
   }
   function parlaysFreshness(d, w) {
     const m = d.meta || {};
@@ -1263,6 +1293,7 @@
       .map((x) => '<button type="button" id="ps-' + x[0] + '" data-section="' + x[0] + '" aria-pressed="' + (x[0] === sec ? 'true' : 'false') + '" class="' + (x[0] === sec ? 'on' : '') + '">' + esc(x[1]) + '</button>').join('') + '</div>';
     if (sec !== 'millionaire') html += '<p class="small sec" id="parlays-rule">One book per slip, one leg per game, one leg per player, positive model edge only; the slip shown is the highest-chance combination inside each odds window. "Pays" is the total back on the stake, stake included. Books round each leg on their own, so the posted parlay price can differ by a few numbers.</p>';
     TIER_ORDER.forEach((k) => { if (show(k)) html += tierPanel(d, book, k); });
+    if (show('long_shot')) html += singlesPanel(d, book);
     if (show('millionaire')) html += millPanel(book);
     if (sec === 'all') html += sgpPanel(book);
     $main.innerHTML = html;
@@ -1310,8 +1341,8 @@
     if (!t) h += '<div class="empty" id="millionaire-empty"><b>No Millionaire Maker ticket' + (book ? ' at ' + esc(bookName(book)) : '') + '.</b>' + esc(e.reason || (millUi.err ? 'The ticket file could not be read.' : 'Nothing has been built yet.')) + '</div>';
     else {
       if (Date.parse(t.earliest_kickoff) <= Date.now()) h += '<div class="banner warn" id="millionaire-started"><b>A game on this ticket has already kicked off.</b> It can no longer be placed as shown.</div>';
-      h += '<div class="card slip mill" id="mill-' + esc(t.id) + '"><div class="sl1"><span class="lb">' + esc(t.n_legs) + ' legs</span><span class="lb">' + esc(bookName(t.book)) + '</span></div>' +
-        '<div class="millh">$' + esc(rule.stake) + ' pays <b class="num">' + esc(dollars(t.pays_on_10)) + '</b></div><div class="pay">Combined odds <b class="num">+' + esc(fmtN(t.american)) + '</b></div>' +
+      h += '<div class="card slip mill" id="mill-' + esc(t.id) + '"><div class="sl1"><span class="lb">' + esc(t.n_legs) + ' legs</span><span class="lb">' + esc(bookName(t.book)) + '</span></div>' + placeChip(t) +
+        '<div class="millh">$' + esc(rule.stake) + ' pays <b class="num">' + esc(dollars(t.pays_on_10)) + '</b></div><div class="pay">Combined odds <b class="num">+' + esc(fmtN(t.american)) + '</b></div>' + bestLine(t, dollars) +
         '<ol class="legs">' + (t.legs || []).map(millLeg).join('') + '</ol>' +
         '<p class="why" id="millionaire-honest">Market puts this at about 1 in ' + esc(fmtN(t.market_chance_1_in)) + '. The system does not price touchdowns - this ticket is price-shopped, not model-built. Entertainment stake.</p>' +
         '<div class="why" id="millionaire-checks"><b>Before placing</b><ol><li>These prices are from ' + esc(tsShort(m.pull_at)) + '. Books move them.</li><li>The slip’s “to win” must read at or above ' + esc(dollars(rule.payout_min)) + '.</li>' +
@@ -1359,7 +1390,7 @@
     const lift = Number(t.lift), lcls = lift > 1.02 ? 'up' : lift < 0.98 ? 'down' : '';
     const q = quoteGet(t.id), v = quoteVerdict(t, q);
     return '<div class="card slip sgpt" id="sgpt-' + esc(t.id) + '"><div class="sl1"><span class="lb">' + esc(t.n_legs) + ' legs</span><span class="lb">' + esc(bookName(t.book)) + '</span><span class="lb">same game</span>' +
-      '<span class="odds num" title="fair price">' + esc(price(t.fair_american)) + '</span></div>' +
+      '<span class="odds num" title="fair price">' + esc(price(t.fair_american)) + '</span></div>' + placeChip(t) +
       '<div class="pay"><span class="fairl">Fair price</span> <b class="num">' + esc(price(t.fair_american)) + '</b> · <span class="straightl">straight parlay would pay</span> <b class="num">' + esc(price(t.american_product)) + '</b></div>' +
       '<ol class="legs">' + (t.legs || []).map(sgpLeg).join('') + '</ol>' +
       '<div class="mvn slipmvn"><span class="bub2 ' + lcls + '">together ' + esc(pct(t.p_corr_pct)) + '</span><span class="bub2">apart ' + esc(pct(t.p_ind_pct)) + '</span><span class="bub2 ' + lcls + '">×' + esc(lift.toFixed(2)) + '</span></div>' +
@@ -1412,14 +1443,14 @@
   // from the file's summary (no library, no off-origin request). A record, never a learning signal. A missing or empty file
   // renders "No results graded yet" and touches nothing else.
   const RESULTS_FILE = 'data/results.json';
-  const RS_GROUPS = [['all', 'All'], ['cards', 'Cards'], ['props', 'Props'], ['parlays', 'Parlays'], ['sgp', 'Same game'], ['baseline', 'Baseline']];
+  const RS_GROUPS = [['all', 'All'], ['cards', 'Cards'], ['props', 'Props'], ['parlays', 'Parlays'], ['singles', 'Long legs'], ['sgp', 'Same game'], ['baseline', 'Baseline']];
   const RS_RESULTS = [['all', 'All'], ['hit', 'Hits'], ['miss', 'Misses'], ['pending', 'Pending']];
   const RS_KIND_LABEL = { card_bet: 'BET card', card_possible: 'POSSIBLE BET card', prop: 'Prop pick', prop_baseline: 'Prop (baseline)', parlay_good_chance: 'Good Chance parlay',
-                          parlay_medium_shot: 'Medium Shot parlay', parlay_long_shot: 'Long Shot parlay', sgp: 'Same-game ticket' };
+                          parlay_medium_shot: 'Medium Shot parlay', parlay_long_shot: 'Long Shot parlay', single_long: 'Best long leg (single)', sgp: 'Same-game ticket', sgp_quoted: 'Same game (real quotes)' };
   // [key in by_week[].cumulative, name, end-label name]. BET and POSSIBLE cards are two lines (SPRINT 2026-12-03 RESULTS SPLIT);
-  // same-game money is hypothetical: it stays off the money chart
-  const RS_SERIES = [['card_bet', 'BET cards', 'BET'], ['card_possible', 'Possible cards', 'Possible'], ['props', 'Props', 'Props'], ['parlays', 'Parlays', 'Parlays']];
-  const RS_SHORT = { card_bet: 'BET card', card_possible: 'POSSIBLE card', prop: 'Prop', prop_baseline: 'Prop (base)', parlay_good_chance: 'Good Chance', parlay_medium_shot: 'Medium Shot', parlay_long_shot: 'Long Shot', sgp: 'Same game' };
+  // same-game tickets have dollars only at a real book quote and stay off the money chart
+  const RS_SERIES = [['card_bet', 'BET cards', 'BET'], ['card_possible', 'Possible cards', 'Possible'], ['props', 'Props', 'Props'], ['parlays', 'Parlays', 'Parlays'], ['singles', 'Long legs (singles)', 'Long legs']];
+  const RS_SHORT = { card_bet: 'BET card', card_possible: 'POSSIBLE card', prop: 'Prop', prop_baseline: 'Prop (base)', parlay_good_chance: 'Good Chance', parlay_medium_shot: 'Medium Shot', parlay_long_shot: 'Long Shot', single_long: 'Long legs', sgp: 'Same game', sgp_quoted: 'SG quoted' };
   const RS_PAGE = 60;
   const resUi = { d: null, err: null, group: 'all', week: 'all', result: 'all', shown: RS_PAGE };
   const smoney = (v) => v == null || isNaN(v) ? '—' : (v < 0 ? '−' : v > 0 ? '+' : '') + '$' + Math.abs(Number(v)).toFixed(2);   // signed, unlike the Parlays view's money()
@@ -1473,7 +1504,7 @@
     // Pass 1 pushes each label down below the one above it (the first no higher than `top`); pass 2 walks back up from the floor
     // (H - bottom), lifting a label only as far as the one below it needs. Only a crowded cluster moves: a lone high label stays at
     // its own line (Codex P2: shifting every label by the bottom overrun put BET +9.09 above the chart when the rest ended at 0).
-    // Four labels x 16 units fit in the 154-unit plot, so neither pass can push a label past the other bound.
+    // Five labels x 16 units fit in the 154-unit plot, so neither pass can push a label past the other bound.
     const ends = RS_SERIES.map((s) => ({ s: s, v: Number((byWeek[byWeek.length - 1].cumulative || {})[s[0]] || 0) }));
     ends.forEach((e) => { e.ly = y(e.v); });
     const order = ends.slice().sort((a, b) => a.ly - b.ly);
@@ -1491,7 +1522,7 @@
     g += '</svg><div class="legend">' + RS_SERIES.map((s) => '<span class="lg"><i class="sw sw-' + s[0] + '"></i>' + esc(s[1]) + '</span>').join('') + '</div>';
     const t = '<table class="tbl"><thead><tr><th>Week</th>' + RS_SERIES.map((s) => '<th class="num">' + esc(s[1]) + '</th>').join('') + '</tr></thead><tbody>' +
       byWeek.map((w) => '<tr><td>W' + esc(w.week) + '</td>' + RS_SERIES.map((s) => '<td class="num">' + esc(smoney((w.cumulative || {})[s[0]])) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
-    return chartWrap('ch-cum', 'Cumulative profit by week', 'flat $10 per item; same-game tickets left out (their money is hypothetical)', g, t);
+    return chartWrap('ch-cum', 'Cumulative profit by week', 'flat $10 per item; same-game tickets left out', g, t);
   }
   // hits up, misses down, per week, for the selected group (status colours carry the words HIT / MISS in the legend)
   function mirrorWeeks(byWeek, group) {
@@ -1499,7 +1530,7 @@
     if (!rows.length) return '';
     const W = 360, H = 180, left = 30, right = 8, top = 12, bottom = 22, mid = top + (H - top - bottom) / 2;
     const mx = Math.max(1, Math.max.apply(null, rows.map((r) => Math.max(r.hits, r.misses))));
-    const bw = Math.min(22, (W - left - right) / rows.length - 5), half = (H - top - bottom) / 2 - 6;
+    const bw = Math.min(22, (W - left - right) / rows.length - 5), half = (H - top - bottom) / 2 - 14;   // 14: room for the longest bar's own number above the week label
     let g = '<svg class="cv" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Hits and misses by week">';
     g += '<line class="axis" x1="' + left + '" y1="' + mid + '" x2="' + (W - right) + '" y2="' + mid + '"/>';
     g += '<text class="tick" x="' + (left - 6) + '" y="' + (top + 10) + '" text-anchor="end">' + mx + '</text><text class="tick" x="' + (left - 6) + '" y="' + (H - bottom) + '" text-anchor="end">' + mx + '</text>';
@@ -1521,9 +1552,9 @@
     return o;
   }
   function barsTiers(byTier) {
-    const keys = ['good_chance', 'medium_shot', 'long_shot'].filter((k) => byTier[k]);
+    const keys = ['good_chance', 'medium_shot', 'long_shot', 'single_long'].filter((k) => byTier[k]);
     if (!keys.length) return '';
-    const rows = keys.map((k) => ({ k: k, label: { good_chance: 'Good Chance', medium_shot: 'Medium Shot', long_shot: 'Long Shot' }[k], s: byTier[k] }));
+    const rows = keys.map((k) => ({ k: k, label: { good_chance: 'Good Chance', medium_shot: 'Medium Shot', long_shot: 'Long Shot', single_long: 'Long legs' }[k], s: byTier[k] }));
     const W = 360, rowH = 24, left = 86, right = 120, H = rows.length * rowH + 14;
     let g = '<svg class="cv" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Parlay tiers">';
     rows.forEach((r, i) => {
@@ -1534,7 +1565,7 @@
     g += '</svg>';
     const t = '<table class="tbl"><thead><tr><th>Tier</th><th class="num">n</th><th class="num">hits</th><th class="num">misses</th><th class="num">hit %</th><th class="num">profit</th></tr></thead><tbody>' +
       rows.map((r) => '<tr><td>' + esc(r.label) + '</td><td class="num">' + esc(r.s.n) + '</td><td class="num">' + esc(r.s.hits) + '</td><td class="num">' + esc(r.s.misses) + '</td><td class="num">' + esc(hitText(r.s)) + '</td><td class="num">' + esc(smoney(r.s.profit)) + '</td></tr>').join('') + '</tbody></table>';
-    return chartWrap('ch-tiers', 'Straight parlays by tier', 'hit rate, record and flat-$10 profit', g, t);
+    return chartWrap('ch-tiers', 'Straight parlays by tier', 'hit rate, record and flat-$10 profit' + (byTier.single_long ? '; long legs are single bets' : ''), g, t);
   }
   // --- tiles, filters, the list
   function resTiles(s) {
@@ -1565,13 +1596,13 @@
     const pcls = i.profit > 0 ? 'up' : i.profit < 0 ? 'down' : '';
     return '<div class="card fc rrow" id="r-' + esc(i.id) + '" data-kind="' + esc(i.kind) + '" data-result="' + esc(i.result) + '"><div class="l1"><span class="pill ' + resPillCls(i.result) + ' rp">' + esc(resWord(i.result)) + '</span><span class="lb">' + esc(RS_KIND_LABEL[i.kind] || i.kind) + '</span><span class="lb">W' + esc(i.week) + '</span>' + (i.backfilled ? '<span class="lb fbl">backfilled</span>' : '') + '<span class="num rpf ' + pcls + '">' + esc(i.result === 'hit' || i.result === 'miss' ? smoney(i.profit) : '—') + '</span></div>' +
       '<div class="mu">' + esc(i.label) + '</div><div class="ko">' + esc(i.game || '') + (i.kickoff ? ' · ' + esc(kick(i.kickoff)) : '') + '</div>' + legs +
-      (i.detail ? '<div class="small sec rdet">' + esc(i.detail) + (i.kind === 'sgp' && i.priced_at ? ' · ' + esc(i.priced_at) : '') + '</div>' : '') + '</div>';
+      (i.detail ? '<div class="small sec rdet">' + esc(i.detail) + (i.group === 'sgp' && i.priced_at ? ' · ' + esc(i.priced_at) : '') + '</div>' : '') + '</div>';
   }
   function renderResults(w, d, err) {
     const m = (d && d.meta) || {}, s = (d && d.summary) || {};
     const subl = (m.weeks && m.weeks.length ? 'Weeks ' + esc(m.weeks[0]) + '–' + esc(m.weeks[m.weeks.length - 1]) : 'No weeks') + ' · graded ' + (m.built_at ? esc(tsShort(m.built_at)) : '—') + ' · flat $' + esc(m.stake != null ? m.stake : 10) + ' per item';
     let html = '<div class="head"><div><h1>Results</h1><div class="subl" id="results-subl">' + subl + '</div></div></div>';
-    html += '<div class="banner info" id="banner-results"><b>A record, not a learning signal.</b> Every suggested card, prop pick, parlay slip and same-game ticket graded after the week on the final score or stat line. Parlay and same-game rows before 2026-11-29 were rebuilt as of each week\'s board (marked backfilled). Same-game dollar figures assume the straight price, which no book pays for same-game legs: read their hit rate, not their money.</div>';
+    html += '<div class="banner info" id="banner-results"><b>A record, not a learning signal.</b> Every suggested card, prop pick, parlay slip, long-leg single and same-game ticket graded after the week on the final score or stat line. Parlay, long-leg and same-game rows before 2026-11-29 were rebuilt as of each week\'s board (marked backfilled). Same-game tickets count hits and misses; dollars are shown only for a ticket with a real book quote. The flat $10 profit counts cards, props and parlay slips, not the long-leg singles.</div>';
     const empty = !d || !(d.items || []).length;
     if (empty) {
       html += '<div class="empty" id="results-empty"><b>No results graded yet</b>' + (err ? 'The results file could not be read. ' : '') + esc(m.note || 'Nothing to show until make results has run on a published week.') + '</div>';
