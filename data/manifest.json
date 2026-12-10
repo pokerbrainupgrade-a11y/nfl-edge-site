@@ -4,7 +4,7 @@
   "source": "schedule row lookup: each slate game matched to games.parquet by home + away + kickoff date (America/Phoenix), week read from that row",
   "slate_source": "odds pull 2026-12-09_173914 America/Phoenix (odds_latest.parquet)",
   "slate_window": {
-   "start": "2026-12-09T17:50:25-07:00",
+   "start": "2026-12-09T17:54:23-07:00",
    "end": "2026-12-14T23:59:59-07:00"
   },
   "slate_games": 15,
@@ -22,11 +22,11 @@
    "refreshed": false,
    "error": null
   },
-  "checked_at": "2026-12-09T17:50:25-07:00",
+  "checked_at": "2026-12-09T17:54:23-07:00",
   "week": 14,
   "status": "verified",
   "flag": null,
-  "detail": "all 15 slate games between Wed 12/09 17:50 and Mon 12/14 23:59 matched schedule rows labelled week 14; latest_week = 2026-W14",
+  "detail": "all 15 slate games between Wed 12/09 17:54 and Mon 12/14 23:59 matched schedule rows labelled week 14; latest_week = 2026-W14",
   "run_week": 14,
   "run_week_source": "lookup",
   "ledger": null,
@@ -48,7 +48,7 @@
  },
  "site_schema_version": 7,
  "timezone": "America/Phoenix",
- "exported_at": "2026-12-09T17:50:26-07:00",
+ "exported_at": "2026-12-09T17:54:23-07:00",
  "latest_week": "2026-W14",
  "weeks": [
   {
@@ -56,7 +56,7 @@
    "season": 2026,
    "week": 14,
    "file": "weeks/2026-W14.json",
-   "generated_at": "2026-12-09T17:47:37-07:00",
+   "generated_at": "2026-12-09T17:51:40-07:00",
    "counts": {
     "games": 15,
     "shortlist": 0,
@@ -294,8 +294,8 @@
  ],
  "last_publish": {
   "week": "2026-W14",
-  "published_at": "2026-12-09 17:50 America/Phoenix",
-  "engine_head": "8eccc04",
+  "published_at": "2026-12-09 17:54 America/Phoenix",
+  "engine_head": "bc55113",
   "url": "https://pokerbrainupgrade-a11y.github.io/nfl-edge-site/"
  },
  "reports": {

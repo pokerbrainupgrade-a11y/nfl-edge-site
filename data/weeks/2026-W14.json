@@ -9,7 +9,7 @@
   "source": "schedule row lookup: each slate game matched to games.parquet by home + away + kickoff date (America/Phoenix), week read from that row",
   "slate_source": "odds pull 2026-12-09_173914 America/Phoenix (odds_latest.parquet)",
   "slate_window": {
-   "start": "2026-12-09T17:47:22-07:00",
+   "start": "2026-12-09T17:51:36-07:00",
    "end": "2026-12-14T23:59:59-07:00"
   },
   "slate_games": 15,
@@ -27,8 +27,8 @@
    "refreshed": false,
    "error": null
   },
-  "checked_at": "2026-12-09T17:47:22-07:00",
-  "detail": "all 15 slate games between Wed 12/09 17:47 and Mon 12/14 23:59 matched schedule rows labelled week 14",
+  "checked_at": "2026-12-09T17:51:36-07:00",
+  "detail": "all 15 slate games between Wed 12/09 17:51 and Mon 12/14 23:59 matched schedule rows labelled week 14",
   "ledger": "shadow rows from this run are written with week_status=verified"
  },
  "bet_cards": [
@@ -500,14 +500,14 @@
  "id": "2026-W14",
  "season": 2026,
  "week": 14,
- "generated_at": "2026-12-09T17:47:37-07:00",
+ "generated_at": "2026-12-09T17:51:40-07:00",
  "timezone": "America/Phoenix",
  "odds_pull": {
   "succeeded": true,
   "fetched_at": "2026-12-09T17:39:14-07:00",
-  "age_hours": 0.1,
+  "age_hours": 0.2,
   "stale": false,
-  "detail": "pull 2026-12-09_173914 America/Phoenix, 0.1 h old"
+  "detail": "pull 2026-12-09_173914 America/Phoenix, 0.2 h old"
  },
  "books": [
   "betmgm",
@@ -559,8 +559,8 @@
   "status": "ok",
   "detail": "13 game(s) with a kickoff forecast, 0 unknown, 2 indoor",
   "host": "api.open-meteo.com",
-  "fetched_at": "2026-12-09T17:47:23.781188-07:00",
-  "snapshot": "/Users/quincypbu/NFL-Edge/data/weather/forecast_2026-12-09_174737.json",
+  "fetched_at": "2026-12-09T17:51:38.648201-07:00",
+  "snapshot": "/Users/quincypbu/NFL-Edge/data/weather/forecast_2026-12-09_175140.json",
   "counts": {
    "forecast": 13,
    "unknown": 0,
@@ -1278,7 +1278,7 @@
     "lat": 42.0909,
     "lon": -71.2643,
     "kickoff_utc": "2026-12-11T01:15:00+00:00",
-    "fetched_at": "2026-12-09T17:47:23.781188-07:00",
+    "fetched_at": "2026-12-09T17:51:38.648201-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
@@ -1902,7 +1902,7 @@
     "lat": 41.5061,
     "lon": -81.6995,
     "kickoff_utc": "2026-12-13T18:00:00+00:00",
-    "fetched_at": "2026-12-09T17:47:23.781188-07:00",
+    "fetched_at": "2026-12-09T17:51:38.648201-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
@@ -2459,7 +2459,7 @@
     "lat": 25.958,
     "lon": -80.2389,
     "kickoff_utc": "2026-12-13T18:00:00+00:00",
-    "fetched_at": "2026-12-09T17:47:23.781188-07:00",
+    "fetched_at": "2026-12-09T17:51:38.648201-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
@@ -3073,7 +3073,7 @@
     "lat": 40.8135,
     "lon": -74.0745,
     "kickoff_utc": "2026-12-13T18:00:00+00:00",
-    "fetched_at": "2026-12-09T17:47:23.781188-07:00",
+    "fetched_at": "2026-12-09T17:51:38.648201-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
@@ -3801,7 +3801,7 @@
     "lat": 38.9076,
     "lon": -76.8645,
     "kickoff_utc": "2026-12-13T18:00:00+00:00",
-    "fetched_at": "2026-12-09T17:47:23.781188-07:00",
+    "fetched_at": "2026-12-09T17:51:38.648201-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
@@ -4417,7 +4417,7 @@
     "lat": 39.9008,
     "lon": -75.1675,
     "kickoff_utc": "2026-12-13T18:00:00+00:00",
-    "fetched_at": "2026-12-09T17:47:23.781188-07:00",
+    "fetched_at": "2026-12-09T17:51:38.648201-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
@@ -5101,7 +5101,7 @@
     "lat": 35.2258,
     "lon": -80.8528,
     "kickoff_utc": "2026-12-13T18:00:00+00:00",
-    "fetched_at": "2026-12-09T17:47:23.781188-07:00",
+    "fetched_at": "2026-12-09T17:51:38.648201-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
@@ -5656,7 +5656,7 @@
     "lat": 39.278,
     "lon": -76.6227,
     "kickoff_utc": "2026-12-13T18:00:00+00:00",
-    "fetched_at": "2026-12-09T17:47:23.781188-07:00",
+    "fetched_at": "2026-12-09T17:51:38.648201-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
@@ -6203,7 +6203,7 @@
     "lat": 42.34,
     "lon": -83.0456,
     "kickoff_utc": "2026-12-13T18:00:00+00:00",
-    "fetched_at": "2026-12-09T17:47:23.781188-07:00",
+    "fetched_at": "2026-12-09T17:51:38.648201-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
@@ -6855,7 +6855,7 @@
     "lat": 36.0909,
     "lon": -115.1833,
     "kickoff_utc": "2026-12-13T21:05:00+00:00",
-    "fetched_at": "2026-12-09T17:47:23.781188-07:00",
+    "fetched_at": "2026-12-09T17:51:38.648201-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
@@ -7518,7 +7518,7 @@
     "lat": 39.0954,
     "lon": -84.516,
     "kickoff_utc": "2026-12-13T21:25:00+00:00",
-    "fetched_at": "2026-12-09T17:47:23.781188-07:00",
+    "fetched_at": "2026-12-09T17:51:38.648201-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
@@ -8199,7 +8199,7 @@
     "lat": 37.4033,
     "lon": -121.9694,
     "kickoff_utc": "2026-12-13T21:25:00+00:00",
-    "fetched_at": "2026-12-09T17:47:23.781188-07:00",
+    "fetched_at": "2026-12-09T17:51:38.648201-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
@@ -8754,7 +8754,7 @@
     "lat": 47.5952,
     "lon": -122.3316,
     "kickoff_utc": "2026-12-13T21:25:00+00:00",
-    "fetched_at": "2026-12-09T17:47:23.781188-07:00",
+    "fetched_at": "2026-12-09T17:51:38.648201-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
@@ -9309,7 +9309,7 @@
     "lat": 44.5013,
     "lon": -88.0622,
     "kickoff_utc": "2026-12-14T01:20:00+00:00",
-    "fetched_at": "2026-12-09T17:47:23.781188-07:00",
+    "fetched_at": "2026-12-09T17:51:38.648201-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
@@ -9866,7 +9866,7 @@
     "lat": 30.324,
     "lon": -81.6373,
     "kickoff_utc": "2026-12-15T01:15:00+00:00",
-    "fetched_at": "2026-12-09T17:47:23.781188-07:00",
+    "fetched_at": "2026-12-09T17:51:38.648201-07:00",
     "source_host": "api.open-meteo.com"
    },
    "movement": {
