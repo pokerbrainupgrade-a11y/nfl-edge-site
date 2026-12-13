@@ -904,6 +904,8 @@
     const rungs = rungLines(m, k);
     if (s == null && !rungs) return '';
     if (s == null) { s = '<b>' + esc(m.label) + ':</b> ladder lines only'; body = tileHead(m, null); }
+    // MATCHUP P3 (2026-12-13): what the opposing defense allows, from the file, whether or not it moves the projection
+    if (m.matchup && m.matchup.text) { s += ' <span class="muted">' + esc(m.matchup.text) + '.</span>'; body += '<div class="mline">' + esc(m.matchup.text) + '</div>'; }
     return tileWrap(m, s, body, rungs);
   }
   // a player is an expanding row; the market chips show while it is closed
@@ -911,7 +913,9 @@
     const k = g.event_id + '|' + p.player;
     const tiles = (p.markets || []).filter(marketVisible).map((m) => ({ m: m, t: marketTile(m, k + '|' + m.market) })).filter((x) => x.t);
     if (!tiles.length) return '';
-    return '<details class="pplayer prow"' + heldAttr('players', k, false) + '><summary><span class="pname">' + esc(p.player) + '</span><span class="mks">' + tiles.map((x) => mkChip(x.m.market, x.m.label)).join('') + '</span></summary>' +
+    // MATCHUP P1 (2026-12-13): a game whose spread adjustment did not run says so on every player row
+    const moff = g.matchup && g.matchup.on === false ? '<span class="lb moff">matchup adjustment: off</span>' : '';
+    return '<details class="pplayer prow"' + heldAttr('players', k, false) + '><summary><span class="pname">' + esc(p.player) + '</span>' + moff + '<span class="mks">' + tiles.map((x) => mkChip(x.m.market, x.m.label)).join('') + '</span></summary>' +
       '<div class="mtiles">' + tiles.map((x) => x.t).join('') + '</div></details>';
   }
   function marketOptions(d) {
@@ -941,6 +945,7 @@
       const rows = (g.players || []).map((p) => playerRow(g, p)).filter(Boolean);
       h += '<details class="pgame" id="pg-' + esc(g.event_id) + '"' + heldAttr('games', g.event_id, !g.started) + '><summary><span class="mu">' + esc(g.away) + ' @ ' + esc(g.home) + '</span><span class="small num sec">' + esc(kick(g.kickoff)) + '</span>' +
         (g.started ? pill('neutral', 'Kicked off — prices are the record of the pull') : pill('watch', 'Not started')) + '<span class="bub">' + esc(rows.length) + '</span><span class="small muted">player' + (rows.length === 1 ? '' : 's') + (g.week != null ? ' · week ' + esc(g.week) : '') + '</span></summary>';
+      if (g.matchup && g.matchup.text) h += '<div class="small ' + (g.matchup.on ? 'muted' : 'sec') + ' pmatch" id="pm-' + esc(g.event_id) + '">' + esc(cap1(g.matchup.text)) + '.</div>';
       h += rows.length ? '<div class="pplayers">' + rows.join('') + '</div>' : '<div class="empty">No price in this pull matches the filter.</div>';
       h += '</details>';
     });
@@ -1007,6 +1012,8 @@
     h += '<div class="tiny" style="margin:12px 0 6px">Running record · all weeks' + (rec.rule_version ? ' · rule ' + esc(rec.rule_version) : '') + '</div>';
     h += recTiles(rec, 'props-record');
     h += '<div class="gbar"><span class="pbar" aria-hidden="true"><i style="width:' + (rec.settled == null ? 0 : Math.min(100, rec.settled / PROPS_GATE_N * 100)) + '%"></i></span><span>settled <span class="num">' + esc(rec.settled != null ? rec.settled : '—') + '</span> of ' + PROPS_GATE_N + ' toward the program gate</span></div>';
+    // MATCHUP C2 (rule v2.2): an earlier counting rule keeps its own record, labelled counted, under the current one
+    (sh.prior_records || []).forEach((x) => { h += '<details class="base prior"' + heldAttr('base', 'prior-' + x.version, false) + '><summary>Record · ' + esc(x.label || ('rule ' + x.version)) + '</summary>' + recTiles(x.record || {}) + '</details>'; });
     if (sh.baseline_record) h += '<details class="base"' + heldAttr('base', 'baseline', false) + '><summary>Baseline record · rule ' + esc(sh.baseline_record.rule_version || sh.baseline_version || '—') + ' — ' + esc(sh.baseline_label || 'baseline — not counted') + '</summary>' + recTiles(sh.baseline_record) + '</details>';
     // SESSION 10-24 Lane C C1 (Asana 1219855073629866; decision E2 on 1219842461346771): the 11-10 pass test is avg CLV > 0 on
     // >= 40 settled blind v2.1 picks; hit - implied stays on the page as information only, never a gate condition.
@@ -1078,6 +1085,7 @@
       h += '</tbody></table></div></div><div class="pp-phone rcards">' + shown.map((r) => pickCard(r, sh)).join('') + '</div>';
     }
     if (sh.record_line) h += '<div class="rrow small muted">' + esc(sh.record_line) + '</div>';
+    (sh.prior_records || []).forEach((x) => { if (x.record_line) h += '<div class="rrow small muted">' + esc(x.record_line) + ' (counted, no longer registering)</div>'; });
     if (sh.baseline_record_line) h += '<div class="rrow small muted">' + esc(sh.baseline_record_line) + '</div>';
     return h + '</div></section>';
   }
@@ -1095,6 +1103,7 @@
     h += '<section><h3>The card</h3>' + (card.length ? '<ul class="lines">' + card.map((c, i) => '<li class="' + (i === 3 ? 'shadow' : '') + '"><b>' + esc(c.label) + '</b>' + esc(c.text) + '</li>').join('') + '</ul>' : '<div class="small sec">No card in the file for this row.</div>') + '</section>';
     const why = WHY.filter((x) => p[x[0]] != null);
     h += '<section><h3>Why the model likes it</h3>' + (why.length ? '<div class="wtiles">' + why.map((x) => '<div class="wt"><div class="k">' + esc(x[1]) + '</div><div class="v">' + esc(x[2](p[x[0]])) + '</div></div>').join('') + '</div>' : '<div class="small sec">This row carries no model inputs (rule ' + esc(p.rule_version || '—') + ': a price rule, not a projection).</div>') + '</section>';
+    if (p.matchup) h += '<section><h3>The matchup</h3><div class="small sec">' + esc(p.matchup) + '.' + (p.opp_mult != null && Number(p.opp_mult) !== 1 ? ' Projection adjusted x' + esc(Number(p.opp_mult).toFixed(2)) + ' for it.' : ' Shown for information: it does not move the projection.') + '</div></section>';
     h += '<section><h3>Model vs what the price needs</h3>' + mvn(p, true) + '</section>';
     h += '<section><h3>Closing value</h3><div class="small sec">' + (p.clv_pts != null ? 'Closing-line value <span class="num">' + esc(signed(p.clv_pts, 2)) + ' pts</span> vs the ' + esc(stamp(p.close_stamp)) + ' pull' : 'Closing-line value not available yet' + (p.clv_note && p.clv_note !== 'n/a' ? ': ' + esc(p.clv_note) : ' (the file records n/a).')) + '</div></section>';
     h += '<section><h3>Result</h3><div class="small sec">' + resPill(p) + ' · stat value <span class="num">' + esc(p.value != null ? p.value : '—') + '</span>' + (p.status ? ' · ' + esc(p.status) : '') + '</div></section>';
@@ -1187,7 +1196,7 @@
     const cls = p == null || l.breakeven_pct == null ? '' : Number(p) > Number(l.breakeven_pct) ? 'up' : 'down';
     return '<li class="leg"><div class="lh"><span class="lp">' + esc(l.player) + '</span><span class="lpr num">' + esc(price(l.price)) + '</span></div>' +
       '<div class="lm">' + esc(cap1(String(l.side || '').toLowerCase())) + ' <span class="num">' + esc(l.line) + '</span> ' + esc(l.label || l.market) + (l.pick_kind === 'rung' ? ' <span class="lb">alt line</span>' : '') + '</div>' +
-      '<div class="lg">' + esc(l.game) + ' · ' + esc(kick(l.kickoff)) + '</div>' + (pays || '') +
+      '<div class="lg">' + esc(l.game) + ' · ' + esc(kick(l.kickoff)) + '</div>' + (l.matchup ? '<div class="lmx">' + esc(l.matchup) + '</div>' : '') + (pays || '') +
       '<div class="lv"><span class="bub2 ' + cls + '">model ' + esc(pct(p)) + '</span><span class="bub2">needs ' + esc(pct(l.breakeven_pct)) + '</span></div></li>';
   }
   // PARLAY PAYOUT (2026-12-06): how to place a ticket and which book pays most for the same legs, both from the file. A file
@@ -1292,6 +1301,11 @@
     html += '<div class="rpills bookpills" id="parlays-sections" role="group" aria-label="Section">' + [['all', 'All']].concat(TIER_ORDER.map((k) => [k, TIER_FALLBACK[k]]), [['millionaire', 'Millionaire Maker']])
       .map((x) => '<button type="button" id="ps-' + x[0] + '" data-section="' + x[0] + '" aria-pressed="' + (x[0] === sec ? 'true' : 'false') + '" class="' + (x[0] === sec ? 'on' : '') + '">' + esc(x[1]) + '</button>').join('') + '</div>';
     if (sec !== 'millionaire') html += '<p class="small sec" id="parlays-rule">One book per slip, one leg per game, one leg per player, positive model edge only; the slip shown is the highest-chance combination inside each odds window. "Pays" is the total back on the stake, stake included. Books round each leg on their own, so the posted parlay price can differ by a few numbers.</p>';
+    // MATCHUP P1 (2026-12-13): games left out because their point spread was not paired with the player prices
+    const ns = m.no_spread || {};
+    if (sec !== 'millionaire' && (ns.games || []).length) html += '<div class="note small sec" id="parlays-nospread">' + ns.games.map((g) => '<div><b>' + esc(g.game) + ':</b> ' + esc(g.reason) + (g.legs_left_out ? ' <span class="muted">(' + esc(g.legs_left_out) + ' leg' + (g.legs_left_out === 1 ? '' : 's') + ' left out)</span>' : '') + '</div>').join('') + '</div>';
+    const sr = m.script_rule || {};
+    if (sec !== 'millionaire' && (sr.games || []).length) html += '<div class="note small sec" id="parlays-blocked">' + sr.games.map((g) => '<div><b>' + esc(g.game) + ':</b> ' + esc(cap1(g.line)) + '.</div>').join('') + '</div>';
     TIER_ORDER.forEach((k) => { if (show(k)) html += tierPanel(d, book, k); });
     if (show('long_shot')) html += singlesPanel(d, book);
     if (show('millionaire')) html += millPanel(book);
@@ -1378,7 +1392,7 @@
     const cls = p == null || l.breakeven_pct == null ? '' : Number(p) > Number(l.breakeven_pct) ? 'up' : 'down';
     return '<li class="leg"><div class="lh"><span class="lp">' + esc(l.player) + '</span><span class="lpr num">' + esc(price(l.price)) + '</span></div>' +
       '<div class="lm">' + esc(cap1(String(l.side || '').toLowerCase())) + ' <span class="num">' + esc(l.line) + '</span> ' + esc(l.label || l.market) + (l.pick_kind === 'rung' ? ' <span class="lb">alt line</span>' : '') + '</div>' +
-      '<div class="lg">' + esc((l.team || '?') + ' ' + (l.pos || '')) + '</div>' +
+      '<div class="lg">' + esc((l.team || '?') + ' ' + (l.pos || '')) + '</div>' + (l.matchup ? '<div class="lmx">' + esc(l.matchup) + '</div>' : '') +
       '<div class="lv"><span class="bub2 ' + cls + '">model ' + esc(pct(p)) + '</span><span class="bub2">needs ' + esc(pct(l.breakeven_pct)) + '</span></div></li>';
   }
   function sgpPairs(t) {
@@ -1403,6 +1417,8 @@
     const k = book + '|' + g.event_id;
     const open = Object.prototype.hasOwnProperty.call(sgpUi.games, k) ? sgpUi.games[k] : true;
     let h = '<details class="pgame sgpg" id="sg-' + esc(g.event_id) + '" data-k="' + esc(k) + '"' + (open ? ' open' : '') + '><summary><span class="mu">' + esc(g.game) + '</span><span class="small num sec">' + esc(kick(g.kickoff)) + '</span><span class="bub">' + esc((g.tickets || []).length) + '</span><span class="small muted">ticket' + ((g.tickets || []).length === 1 ? '' : 's') + ' · ' + esc(g.legs_available) + ' legs in play</span></summary>';
+    // MATCHUP P2 (2026-12-13): one plain line when the game-script rule left legs out of this game
+    if (g.blocked_line) h += '<div class="small sec sgp-blocked" id="sgb-' + esc(g.event_id) + '">' + esc(cap1(g.blocked_line)) + '.</div>';
     if (!(g.tickets || []).length) h += '<div class="empty sgp-empty" id="sge-' + esc(g.event_id) + '"><b>No same-game ticket for ' + esc(g.game) + ' at ' + esc(bookName(book)) + '.</b>' + esc(g.note || '') + '</div>';
     else h += '<div class="slips">' + g.tickets.map(ticketCard).join('') + '</div>';
     return h + '</details>';

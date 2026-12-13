@@ -762,3 +762,16 @@ details.ctable .tbl { font-size: 12px; margin-top: 4px; }
   .rctl .rpills button { min-height: 44px; min-width: 44px; }
 }
 /* ============================================================ SPRINT 2026-11-29c RESULTS TRACKER — END */
+/* SPRINT 2026-12-13 MATCHUP P1: the spread adjustment did not run for a game (props rows) / games left out (parlays) */
+.lb.moff { background: var(--warning-bg); color: var(--warning); white-space: normal; }
+.pmatch { padding: 0 0 6px 18px; overflow-wrap: anywhere; line-height: 1.45; }
+#parlays-nospread { margin: 0 0 10px; padding: 8px 12px; border-left: 3px solid var(--warning); background: var(--warning-bg); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+#parlays-nospread > div + div { margin-top: 4px; }
+/* SPRINT 2026-12-13 MATCHUP P2: legs the game-script rule left out */
+.sgp-blocked { padding: 0 0 8px 18px; overflow-wrap: anywhere; line-height: 1.45; }
+#parlays-blocked { margin: 0 0 10px; padding: 8px 12px; border-left: 3px solid var(--accent-text); background: var(--surface-raised); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+#parlays-blocked > div + div { margin-top: 4px; }
+
+/* MATCHUP P3 (SPRINT 2026-12-13): the opposing defense's numbers under each props market and each ticket leg */
+.mtile .mline { margin-top: 6px; font-size: 12px; line-height: 1.35; color: var(--text-secondary); overflow-wrap: anywhere; }
+.leg .lmx { margin-top: 3px; font-size: 12px; line-height: 1.35; color: var(--text-secondary); overflow-wrap: anywhere; }
