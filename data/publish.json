@@ -131,12 +131,18 @@
    "published_at": "2026-12-09 17:54 America/Phoenix",
    "engine_head": "bc55113",
    "url": "https://pokerbrainupgrade-a11y.github.io/nfl-edge-site/"
+  },
+  {
+   "week": "2026-W14",
+   "published_at": "2026-12-12 21:10 America/Phoenix",
+   "engine_head": "9d2765f",
+   "url": "https://pokerbrainupgrade-a11y.github.io/nfl-edge-site/"
   }
  ],
  "last": {
   "week": "2026-W14",
-  "published_at": "2026-12-09 17:54 America/Phoenix",
-  "engine_head": "bc55113",
+  "published_at": "2026-12-12 21:10 America/Phoenix",
+  "engine_head": "9d2765f",
   "url": "https://pokerbrainupgrade-a11y.github.io/nfl-edge-site/"
  }
 }
