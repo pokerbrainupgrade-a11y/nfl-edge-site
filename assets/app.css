@@ -571,6 +571,8 @@ details.pplayer > summary::-webkit-details-marker { display: none; }
 details.pplayer > summary::before { content: "›"; display: inline-block; color: var(--accent-text); font-size: 16px; transition: transform var(--motion); }
 details.pplayer[open] > summary::before { transform: rotate(90deg); }
 details.pplayer > summary .pname { overflow-wrap: anywhere; min-width: 0; }
+details.pplayer > summary .pel { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; line-height: 1.4; font-weight: 400; }
+details.pplayer > summary .pel.fail { color: var(--warning); }
 .mks { display: flex; flex-wrap: wrap; gap: 4px; min-width: 0; }
 .mtiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; padding: 2px 0 10px; }
 .mtile { position: relative; background: var(--surface-raised); border-radius: var(--radius-sm); padding: 10px 12px; min-width: 0; margin-top: 0; }
@@ -768,10 +770,25 @@ details.ctable .tbl { font-size: 12px; margin-top: 4px; }
 #parlays-nospread { margin: 0 0 10px; padding: 8px 12px; border-left: 3px solid var(--warning); background: var(--warning-bg); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
 #parlays-nospread > div + div { margin-top: 4px; }
 /* SPRINT 2026-12-13 MATCHUP P2: legs the game-script rule left out */
-.sgp-blocked { padding: 0 0 8px 18px; overflow-wrap: anywhere; line-height: 1.45; }
-#parlays-blocked { margin: 0 0 10px; padding: 8px 12px; border-left: 3px solid var(--accent-text); background: var(--surface-raised); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
-#parlays-blocked > div + div { margin-top: 4px; }
+.sgp-blocked, .sgp-eligible { padding: 0 0 8px 18px; overflow-wrap: anywhere; line-height: 1.45; }
+/* HIT-2 legs (2026-12-13): a ticket's or slip's stated chance in plain words, under its first line */
+.slip .chance { margin: 6px 0 2px; overflow-wrap: anywhere; line-height: 1.4; }
+.slip .chance b { font-weight: 600; }
+#parlays-blocked, #parlays-eligible { margin: 0 0 10px; padding: 8px 12px; border-left: 3px solid var(--accent-text); background: var(--surface-raised); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+#parlays-blocked > div + div, #parlays-eligible > div + div { margin-top: 4px; }
 
 /* MATCHUP P3 (SPRINT 2026-12-13): the opposing defense's numbers under each props market and each ticket leg */
 .mtile .mline { margin-top: 6px; font-size: 12px; line-height: 1.35; color: var(--text-secondary); overflow-wrap: anywhere; }
 .leg .lmx { margin-top: 3px; font-size: 12px; line-height: 1.35; color: var(--text-secondary); overflow-wrap: anywhere; }
+
+/* HIT-3 fresh (SPRINT 2026-12-13): how old a ticket's or a props row's prices are, in plain words */
+.slip .page { margin-top: 4px; overflow-wrap: anywhere; }
+details.pplayer > summary .page { flex-basis: 100%; margin-top: -4px; overflow-wrap: anywhere; }
+#parlays-fresh { overflow-wrap: anywhere; }
+
+/* HIT-2 legs (2026-12-13): the Results tab's before / after lines, one per settings version */
+#res-settings .rset { padding: 10px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere; line-height: 1.45; }
+#res-settings .rset:first-child { border-top: 0; padding-top: 0; }
+#res-settings .rs1 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#res-settings .rsw { margin-top: 2px; }
+#res-settings .rsn { margin-top: 4px; }

@@ -35,6 +35,20 @@
   const kick = (iso) => { const p = parts(iso); return p ? p.day + ' ' + p.date + ' · ' + p.time + ' MST' : 'Kickoff unavailable'; };
   const kickDay = (iso) => { const p = parts(iso); return p ? p.day + ' ' + p.date : 'Kickoff unavailable'; };
   const ageHours = (iso) => { const p = parts(iso); return p ? (Date.now() - p.ms) / 36e5 : null; };
+  // HIT-3 fresh (2026-12-13, Asana 1221449750644292): every ticket and props row says how old its prices are, as of the moment
+  // the page is read; a ticket file whose prices passed references/freshness_rule.yaml's limit shows the reason, never the ticket.
+  const FRESH_MAX_AGE_H = 24;   // the rule's max_price_age_hours, for a file written before meta.fresh existed
+  const ageWords = (h) => { if (h == null) return 'age unknown'; const n = Math.max(0, Math.floor(h)); return n === 0 ? 'under an hour old' : n + ' hour' + (n === 1 ? '' : 's') + ' old'; };
+  const priceAge = (iso) => { const p = parts(iso); return p ? 'Prices from ' + p.day + ' ' + p.time + ', ' + ageWords(ageHours(iso)) : 'Price time unknown'; };
+  const ageLine = (iso, cls) => '<div class="page small muted' + (cls ? ' ' + cls : '') + '">' + esc(priceAge(iso)) + '</div>';
+  const freshLimit = (m) => (m && m.fresh && m.fresh.max_price_age_hours) || FRESH_MAX_AGE_H;
+  const tooOld = (m) => { const h = ageHours(m && m.pull_at); return h == null || h > freshLimit(m); };
+  const staleWhy = (m) => { const p = parts(m && m.pull_at); return p ? 'No ticket: prices are from ' + p.day + ' ' + p.time + ', too old to trust.' : 'No ticket: the time these prices were taken is unknown.'; };
+  function staleBox(m, id, what) {
+    const h = ageHours(m.pull_at), f = m.fresh || {};
+    return '<div class="empty" id="' + id + '"><b>' + esc(staleWhy(m)) + '</b>' + esc(priceAge(m.pull_at) + (h != null && h > freshLimit(m) ? ' now' : '') + '; ' + what + ' are built only from prices up to ' + freshLimit(m) + ' hours old' +
+      (f.max_hours_before_kickoff ? ', taken within ' + f.max_hours_before_kickoff + ' hours of the game' : '') + '. New ones come with the next publish after a fresh price pull.') + '</div>';
+  }
   const signed = (v, digits) => v == null || isNaN(v) ? '—' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(Number(v)).toFixed(digits == null ? 1 : digits).replace(/\.0+$/, '');
   const price = (v) => v == null ? '—' : (v > 0 ? '+' : '−') + Math.abs(Number(v));
   const pct = (v) => v == null ? '—' : Number(v).toFixed(1) + '%';
@@ -909,13 +923,16 @@
     return tileWrap(m, s, body, rungs);
   }
   // a player is an expanding row; the market chips show while it is closed
-  function playerRow(g, p) {
+  function playerRow(g, p, age) {
     const k = g.event_id + '|' + p.player;
     const tiles = (p.markets || []).filter(marketVisible).map((m) => ({ m: m, t: marketTile(m, k + '|' + m.market) })).filter((x) => x.t);
     if (!tiles.length) return '';
     // MATCHUP P1 (2026-12-13): a game whose spread adjustment did not run says so on every player row
     const moff = g.matchup && g.matchup.on === false ? '<span class="lb moff">matchup adjustment: off</span>' : '';
-    return '<details class="pplayer prow"' + heldAttr('players', k, false) + '><summary><span class="pname">' + esc(p.player) + '</span>' + moff + '<span class="mks">' + tiles.map((x) => mkChip(x.m.market, x.m.label)).join('') + '</span></summary>' +
+    // HIT-4 ELIGIBLE (2026-12-13): snap share, touches and injury status in plain words on every row, pass or fail
+    const pe = p.eligibility;
+    const pel = pe && pe.text ? '<span class="pel small ' + (pe.passes ? 'muted' : 'fail') + '">' + esc(cap1(pe.text)) + '.' + (pe.passes ? '' : ' Left out of parlays: ' + esc(pe.reason || '') + '.') + '</span>' : '';
+    return '<details class="pplayer prow"' + heldAttr('players', k, false) + '><summary><span class="pname">' + esc(p.player) + '</span>' + moff + '<span class="mks">' + tiles.map((x) => mkChip(x.m.market, x.m.label)).join('') + '</span>' + pel + (age ? '<span class="page small muted">' + esc(age) + '</span>' : '') + '</summary>' +
       '<div class="mtiles">' + tiles.map((x) => x.t).join('') + '</div></details>';
   }
   function marketOptions(d) {
@@ -942,7 +959,7 @@
       '<span class="small muted">Best price on the board; "ours" = the best of ' + esc((m.books_seen || []).filter((b) => (d.shadow && d.shadow.candidate_books || []).indexOf(b) >= 0).map(bookName).join(', ') || 'DraftKings, FanDuel, BetMGM') + '.</span></div>';
     if (!games.length) return h + '<div class="empty" id="props-empty"><b>No prop capture yet</b>' + esc(m.note || '') + '</div></div></div>';
     games.forEach((g) => {
-      const rows = (g.players || []).map((p) => playerRow(g, p)).filter(Boolean);
+      const rows = (g.players || []).map((p) => playerRow(g, p, priceAge(m.pull_at))).filter(Boolean);
       h += '<details class="pgame" id="pg-' + esc(g.event_id) + '"' + heldAttr('games', g.event_id, !g.started) + '><summary><span class="mu">' + esc(g.away) + ' @ ' + esc(g.home) + '</span><span class="small num sec">' + esc(kick(g.kickoff)) + '</span>' +
         (g.started ? pill('neutral', 'Kicked off — prices are the record of the pull') : pill('watch', 'Not started')) + '<span class="bub">' + esc(rows.length) + '</span><span class="small muted">player' + (rows.length === 1 ? '' : 's') + (g.week != null ? ' · week ' + esc(g.week) : '') + '</span></summary>';
       if (g.matchup && g.matchup.text) h += '<div class="small ' + (g.matchup.on ? 'muted' : 'sec') + ' pmatch" id="pm-' + esc(g.event_id) + '">' + esc(cap1(g.matchup.text)) + '.</div>';
@@ -1217,11 +1234,16 @@
       '<div>Any two legs hit: returns <b class="num">' + esc(money(s.returns_if_two_hit_min)) + '</b> to <b class="num">' + esc(money(s.returns_if_two_hit_max)) + '</b> on $' + esc(s.placement_stake_total) + '. All three: returns <b class="num">' + esc(money(s.returns_if_all_hit)) + '</b>.</div>' +
       (s.returns_if_two_hit_max < s.placement_stake_total ? '<div class="short">Two hits do not win back the $' + esc(s.placement_stake_total) + ' on this one.</div>' : '') + '</div>';
   }
-  function slipCard(s) {
+  // HIT-2 legs (2026-12-13): the stated chance in plain words, as the file carries it ("about 1 in 6"); an older file has none: no line
+  function chanceLine(words, p, id) {
+    if (!words) return '';
+    return '<div class="chance small" id="' + esc(id) + '">Chance: <b>' + esc(words) + '</b> <span class="muted num">(' + esc(pct(p)) + ')</span></div>';
+  }
+  function slipCard(s, at) {
     const mcls = s.model_pct == null || s.market_pct == null ? '' : Number(s.model_pct) > Number(s.market_pct) ? 'up' : 'down';
     const s10 = s.stake_10 || {}, s25 = s.stake_25 || {};
     return '<div class="card slip' + (s.fallback ? ' fb' : '') + '" id="slip-' + esc(s.id) + '" data-tier="' + esc(s.tier) + '"><div class="sl1"><span class="lb">' + esc(s.n_legs) + ' legs</span><span class="lb">' + esc(bookName(s.book)) + '</span>' + (s.fallback ? '<span class="lb fbl">shortest available</span>' : '') +
-      '<span class="odds num">' + esc(price(s.american)) + '</span></div>' + placeChip(s) +
+      '<span class="odds num">' + esc(price(s.american)) + '</span></div>' + chanceLine(s.chance_words, s.model_pct, 'ch-' + s.id) + ageLine(at) + placeChip(s) +
       (s.placement === 'trixie' ? trixieBlock(s) : '<div class="pay"><span class="p10">$10 pays <b class="num">' + esc(money(s10.returns)) + '</b></span> <span class="muted">(to win ' + esc(money(s10.profit)) + ')</span> · <span class="p25">$25 pays <b class="num">' + esc(money(s25.returns)) + '</b></span></div>') + bestLine(s, money) +
       '<ol class="legs">' + (s.legs || []).map((l) => legRow(l)).join('') + '</ol>' +
       '<div class="mvn slipmvn"><span class="bub2 ' + mcls + '">model ' + esc(pct(s.model_pct)) + '</span><span class="bub2">market ' + esc(pct(s.market_pct)) + '</span><span class="small muted">decimal ' + esc(s.decimal != null ? Number(s.decimal).toFixed(2) : '—') + '</span></div>' +
@@ -1238,7 +1260,7 @@
     if (slips.length && pwhy) h += '<p class="small muted placewhy">' + esc(pwhy) + '</p>';
     if (!slips.length) h += '<div class="empty" id="empty-' + esc(k) + '"><b>No ' + esc(meta.label || TIER_FALLBACK[k] || k) + ' slip at ' + esc(bookName(book)) + '.</b>' + esc(note || 'Nothing fits this window in the newest pull.') + '</div>';
     else {
-      h += '<div class="slips">' + slips.map(slipCard).join('') + '</div>';
+      h += '<div class="slips">' + slips.map((s) => slipCard(s, (d.meta || {}).pull_at)).join('') + '</div>';
       if (note) h += '<div class="note small muted" id="note-' + esc(k) + '">' + esc(note) + '</div>';
     }
     return h + '</div></div>';
@@ -1249,7 +1271,7 @@
     if (!rows) return '';
     return '<div class="panel ptier" id="singles"><div class="ph"><h2>' + ICON.list.replace('<svg', '<svg aria-hidden="true"') + '<span class="t">Best long legs - bet each on its own</span><span class="bub">' + esc(rows.length) + '</span></h2></div><div class="pb">' +
       (why ? '<p class="small muted placewhy">' + esc(why) + '</p>' : '') +
-      (rows.length ? '<div class="card slip solo">' + placeChip(rows[0]) + '<ol class="legs">' + rows.map((l) => legRow(l, '<div class="lw">$' + esc(l.placement_stake_total) + ' pays <b class="num">' + esc(money(l.pays)) + '</b></div>')).join('') + '</ol></div>' +
+      (rows.length ? '<div class="card slip solo">' + ageLine((d.meta || {}).pull_at) + placeChip(rows[0]) + '<ol class="legs">' + rows.map((l) => legRow(l, '<div class="lw">$' + esc(l.placement_stake_total) + ' pays <b class="num">' + esc(money(l.pays)) + '</b></div>')).join('') + '</ol></div>' +
         (note ? '<div class="note small muted" id="note-singles">' + esc(note) + '</div>' : '')
         : '<div class="empty" id="empty-singles"><b>No long legs at ' + esc(bookName(book)) + '.</b>' + esc(note || '') + '</div>') + '</div></div>';
   }
@@ -1290,13 +1312,13 @@
       return;
     }
     const fr = parlaysFreshness(d, w);
-    if (fr.stale) html += '<div class="banner warn" id="banner-parlays-odds"><b>Prop prices last captured ' + esc(fr.when) + '</b> (captured ' + esc(Math.floor(fr.age)) + ' h ago, past the ' + esc(fr.limit) + ' h window) — the books have moved; a slip priced here may not be on the board.</div>';
+    if (fr.stale && !tooOld(m)) html += '<div class="banner warn" id="banner-parlays-odds"><b>Prop prices last captured ' + esc(fr.when) + '</b> (captured ' + esc(Math.floor(fr.age)) + ' h ago, past the ' + esc(fr.limit) + ' h window) — the books have moved; a slip priced here may not be on the board.</div>';
     const books = m.books || Object.keys(d.books || {});
     const book = defaultBook(d);
     parlayUi.book = book;
     const c = m.candidates || {};
     html += '<div class="asofline" id="parlays-asof">Prop prices captured ' + esc(tsFull(m.pull_at)) + ' · pull ' + esc(stamp(m.pull_stamp)) + (c.positive_edge != null ? ' · ' + esc(fmtN(c.positive_edge)) + ' positive-edge legs across ' + esc(books.map(bookName).join(', ')) : '') + (m.week != null ? ' · week ' + esc(m.week) : '') + '</div>';
-    html += bookPills(books, book, (b) => slipCount((d.books || {})[b]));
+    html += bookPills(books, book, (b) => tooOld(m) ? 0 : slipCount((d.books || {})[b]));   // HIT-3 fresh: a slip too old to show is not counted
     const sec = parlayUi.section, show = (k) => sec === 'all' || sec === k;
     html += '<div class="rpills bookpills" id="parlays-sections" role="group" aria-label="Section">' + [['all', 'All']].concat(TIER_ORDER.map((k) => [k, TIER_FALLBACK[k]]), [['millionaire', 'Millionaire Maker']])
       .map((x) => '<button type="button" id="ps-' + x[0] + '" data-section="' + x[0] + '" aria-pressed="' + (x[0] === sec ? 'true' : 'false') + '" class="' + (x[0] === sec ? 'on' : '') + '">' + esc(x[1]) + '</button>').join('') + '</div>';
@@ -1304,10 +1326,18 @@
     // MATCHUP P1 (2026-12-13): games left out because their point spread was not paired with the player prices
     const ns = m.no_spread || {};
     if (sec !== 'millionaire' && (ns.games || []).length) html += '<div class="note small sec" id="parlays-nospread">' + ns.games.map((g) => '<div><b>' + esc(g.game) + ':</b> ' + esc(g.reason) + (g.legs_left_out ? ' <span class="muted">(' + esc(g.legs_left_out) + ' leg' + (g.legs_left_out === 1 ? '' : 's') + ' left out)</span>' : '') + '</div>').join('') + '</div>';
+    // HIT-3 fresh: games the build left out because their prices were too old, then the page's own check of the price age now
+    const fg = (m.fresh || {}).games || [];
+    const stale = tooOld(m) || (fg.length && !books.some((b) => slipCount((d.books || {})[b]) || (((d.books || {})[b] || {}).singles || []).length));
+    if (sec !== 'millionaire' && stale) html += staleBox(m, 'parlays-stale', 'slips');
+    if (sec !== 'millionaire' && fg.length) html += '<div class="note small sec" id="parlays-fresh"><b>' + esc(fg[0].reason) + '</b> ' + esc(fg.length) + ' game' + (fg.length === 1 ? '' : 's') + ' left out: ' + esc(fg.map((g) => g.game).join(', ')) + '.</div>';
     const sr = m.script_rule || {};
     if (sec !== 'millionaire' && (sr.games || []).length) html += '<div class="note small sec" id="parlays-blocked">' + sr.games.map((g) => '<div><b>' + esc(g.game) + ':</b> ' + esc(cap1(g.line)) + '.</div>').join('') + '</div>';
-    TIER_ORDER.forEach((k) => { if (show(k)) html += tierPanel(d, book, k); });
-    if (show('long_shot')) html += singlesPanel(d, book);
+    // HIT-4 ELIGIBLE (2026-12-13): legs left out because the player may not play or get the ball, one plain line per game
+    const elg = m.eligibility || {};
+    if (sec !== 'millionaire' && (elg.games || []).length) html += '<div class="note small sec" id="parlays-eligible">' + elg.games.map((g) => '<div><b>' + esc(g.game) + ':</b> ' + esc(cap1(g.line)) + '.</div>').join('') + '</div>';
+    if (!stale) TIER_ORDER.forEach((k) => { if (show(k)) html += tierPanel(d, book, k); });
+    if (!stale && show('long_shot')) html += singlesPanel(d, book);
     if (show('millionaire')) html += millPanel(book);
     if (sec === 'all') html += sgpPanel(book);
     $main.innerHTML = html;
@@ -1352,11 +1382,12 @@
     const d = millUi.d, m = (d && d.meta) || {}, rule = m.rule || {}, e = ((d && d.books) || {})[book] || {}, t = e.ticket;
     let h = '<div class="panel ptier" id="millionaire"><div class="ph"><h2>' + ICON.target.replace('<svg', '<svg aria-hidden="true"') + '<span class="t">Millionaire Maker</span></h2>' +
       (rule.legs ? '<span class="sub tw">' + esc(rule.legs) + ' legs, one per game; $' + esc(rule.stake) + ' pays ' + esc(dollars(rule.payout_min)) + ' to ' + esc(dollars(rule.payout_max)) + '</span>' : '') + '</div><div class="pb">';
-    if (!t) h += '<div class="empty" id="millionaire-empty"><b>No Millionaire Maker ticket' + (book ? ' at ' + esc(bookName(book)) : '') + '.</b>' + esc(e.reason || (millUi.err ? 'The ticket file could not be read.' : 'Nothing has been built yet.')) + '</div>';
+    if (t && d && tooOld(m)) h += staleBox(m, 'millionaire-stale', 'Millionaire Maker tickets');
+    else if (!t) h += '<div class="empty" id="millionaire-empty"><b>No Millionaire Maker ticket' + (book ? ' at ' + esc(bookName(book)) : '') + '.</b>' + esc(e.reason || (millUi.err ? 'The ticket file could not be read.' : 'Nothing has been built yet.')) + '</div>';
     else {
       if (Date.parse(t.earliest_kickoff) <= Date.now()) h += '<div class="banner warn" id="millionaire-started"><b>A game on this ticket has already kicked off.</b> It can no longer be placed as shown.</div>';
       h += '<div class="card slip mill" id="mill-' + esc(t.id) + '"><div class="sl1"><span class="lb">' + esc(t.n_legs) + ' legs</span><span class="lb">' + esc(bookName(t.book)) + '</span></div>' + placeChip(t) +
-        '<div class="millh">$' + esc(rule.stake) + ' pays <b class="num">' + esc(dollars(t.pays_on_10)) + '</b></div><div class="pay">Combined odds <b class="num">+' + esc(fmtN(t.american)) + '</b></div>' + bestLine(t, dollars) +
+        ageLine(m.pull_at) + '<div class="millh">$' + esc(rule.stake) + ' pays <b class="num">' + esc(dollars(t.pays_on_10)) + '</b></div><div class="pay">Combined odds <b class="num">+' + esc(fmtN(t.american)) + '</b></div>' + bestLine(t, dollars) +
         '<ol class="legs">' + (t.legs || []).map(millLeg).join('') + '</ol>' +
         '<p class="why" id="millionaire-honest">Market puts this at about 1 in ' + esc(fmtN(t.market_chance_1_in)) + '. The system does not price touchdowns - this ticket is price-shopped, not model-built. Entertainment stake.</p>' +
         '<div class="why" id="millionaire-checks"><b>Before placing</b><ol><li>These prices are from ' + esc(tsShort(m.pull_at)) + '. Books move them.</li><li>The slip’s “to win” must read at or above ' + esc(dollars(rule.payout_min)) + '.</li>' +
@@ -1404,7 +1435,7 @@
     const lift = Number(t.lift), lcls = lift > 1.02 ? 'up' : lift < 0.98 ? 'down' : '';
     const q = quoteGet(t.id), v = quoteVerdict(t, q);
     return '<div class="card slip sgpt" id="sgpt-' + esc(t.id) + '"><div class="sl1"><span class="lb">' + esc(t.n_legs) + ' legs</span><span class="lb">' + esc(bookName(t.book)) + '</span><span class="lb">same game</span>' +
-      '<span class="odds num" title="fair price">' + esc(price(t.fair_american)) + '</span></div>' + placeChip(t) +
+      '<span class="odds num" title="fair price">' + esc(price(t.fair_american)) + '</span></div>' + chanceLine(t.chance_words, t.p_corr_pct, 'ch-' + t.id) + ageLine(((sgpUi.d || {}).meta || {}).pull_at) + placeChip(t) +
       '<div class="pay"><span class="fairl">Fair price</span> <b class="num">' + esc(price(t.fair_american)) + '</b> · <span class="straightl">straight parlay would pay</span> <b class="num">' + esc(price(t.american_product)) + '</b></div>' +
       '<ol class="legs">' + (t.legs || []).map(sgpLeg).join('') + '</ol>' +
       '<div class="mvn slipmvn"><span class="bub2 ' + lcls + '">together ' + esc(pct(t.p_corr_pct)) + '</span><span class="bub2">apart ' + esc(pct(t.p_ind_pct)) + '</span><span class="bub2 ' + lcls + '">×' + esc(lift.toFixed(2)) + '</span></div>' +
@@ -1419,19 +1450,29 @@
     let h = '<details class="pgame sgpg" id="sg-' + esc(g.event_id) + '" data-k="' + esc(k) + '"' + (open ? ' open' : '') + '><summary><span class="mu">' + esc(g.game) + '</span><span class="small num sec">' + esc(kick(g.kickoff)) + '</span><span class="bub">' + esc((g.tickets || []).length) + '</span><span class="small muted">ticket' + ((g.tickets || []).length === 1 ? '' : 's') + ' · ' + esc(g.legs_available) + ' legs in play</span></summary>';
     // MATCHUP P2 (2026-12-13): one plain line when the game-script rule left legs out of this game
     if (g.blocked_line) h += '<div class="small sec sgp-blocked" id="sgb-' + esc(g.event_id) + '">' + esc(cap1(g.blocked_line)) + '.</div>';
-    if (!(g.tickets || []).length) h += '<div class="empty sgp-empty" id="sge-' + esc(g.event_id) + '"><b>No same-game ticket for ' + esc(g.game) + ' at ' + esc(bookName(book)) + '.</b>' + esc(g.note || '') + '</div>';
+    // HIT-4 ELIGIBLE (2026-12-13): one plain line when the sure-to-play check left legs out of this game
+    if (g.eligible_line) h += '<div class="small sec sgp-eligible" id="sge2-' + esc(g.event_id) + '">' + esc(cap1(g.eligible_line)) + '.</div>';
+    if (g.stale) h += '<div class="empty sgp-empty sgp-stale" id="sge-' + esc(g.event_id) + '"><b>' + esc(g.note || '') + '</b></div>';   // HIT-3 fresh: the game's prices were too old to build from
+    // HIT-2 legs (2026-12-13): a game whose settings left no ticket says why in one plain line; an older file keeps its note
+    else if (!(g.tickets || []).length && g.no_ticket_line) h += '<div class="empty sgp-empty" id="sge-' + esc(g.event_id) + '"><b>' + esc(g.no_ticket_line) + '</b></div>';
+    else if (!(g.tickets || []).length) h += '<div class="empty sgp-empty" id="sge-' + esc(g.event_id) + '"><b>No same-game ticket for ' + esc(g.game) + ' at ' + esc(bookName(book)) + '.</b>' + esc(g.note || '') + '</div>';
     else h += '<div class="slips">' + g.tickets.map(ticketCard).join('') + '</div>';
     return h + '</details>';
   }
+  function legsRange(m) {      // the file's own leg range (references/sgp_rule.yaml since HIT-2 legs); an older file: 2 to 4
+    const l = m && m.legs;
+    return Array.isArray(l) && l.length === 2 ? l[0] + ' to ' + l[1] : '2 to 4';
+  }
   function sgpPanel(book) {
     const d = sgpUi.d, m = (d && d.meta) || {}, c = m.corr || {};
-    let h = '<div class="panel ptier" id="sgp"><div class="ph"><h2>' + ICON.target.replace('<svg', '<svg aria-hidden="true"') + '<span class="t">Same Game</span>' + (d ? '<span class="bub">' + esc(((d.books || {})[book] || { games: [] }).games.reduce((n, g) => n + (g.tickets || []).length, 0)) + '</span>' : '') + '</h2>' +
-      '<span class="sub tw">2 to 4 legs from one game, priced with the fitted correlations; fair price vs what a straight parlay would pay</span></div><div class="pb">';
+    let h = '<div class="panel ptier" id="sgp"><div class="ph"><h2>' + ICON.target.replace('<svg', '<svg aria-hidden="true"') + '<span class="t">Same Game</span>' + (d ? '<span class="bub">' + esc(tooOld(m) && m.pull_stamp ? 0 : ((d.books || {})[book] || { games: [] }).games.reduce((n, g) => n + (g.tickets || []).length, 0)) + '</span>' : '') + '</h2>' +
+      '<span class="sub tw">' + esc(legsRange(m)) + ' legs from one game, priced with the fitted correlations; fair price vs what a straight parlay would pay</span></div><div class="pb">';
     if (!d || !m.pull_stamp) {
       h += '<div class="empty" id="sgp-empty"><b>No same-game tickets yet</b>' + (sgpUi.err ? 'The same-game file could not be read. ' : '') + esc(m.note || 'Nothing to show until a prop pull is on disk and the tickets are built.') + '</div>';
       return h + '</div></div>';
     }
     h += '<p class="small sec" id="sgp-rule">' + esc(m.pricing_note || '') + (c.seasons ? ' Correlations fitted on ' + esc(c.seasons[0]) + '–' + esc(c.seasons[c.seasons.length - 1]) + ' (' + esc(c.cells) + ' pair types' + (m.min_p_corr_pct != null ? '; tickets under a ' + esc(m.min_p_corr_pct) + '% chance are not listed' : '') + ').' : '') + '</p>';
+    if (tooOld(m)) return h + staleBox(m, 'sgp-stale', 'same-game tickets') + '</div></div>';
     const bk = (d.books || {})[book];
     if (!bk || !(bk.games || []).length) return h + '<div class="empty" id="sgp-empty"><b>No same-game ticket at ' + esc(bookName(book)) + '.</b>' + esc((bk && bk.note) || '') + '</div></div></div>';
     bk.games.forEach((g) => { h += sgpGame(g, book); });
@@ -1583,6 +1624,16 @@
       rows.map((r) => '<tr><td>' + esc(r.label) + '</td><td class="num">' + esc(r.s.n) + '</td><td class="num">' + esc(r.s.hits) + '</td><td class="num">' + esc(r.s.misses) + '</td><td class="num">' + esc(hitText(r.s)) + '</td><td class="num">' + esc(smoney(r.s.profit)) + '</td></tr>').join('') + '</tbody></table>';
     return chartWrap('ch-tiers', 'Straight parlays by tier', 'hit rate, record and flat-$10 profit' + (byTier.single_long ? '; long legs are single bets' : ''), g, t);
   }
+  // HIT-2 legs (2026-12-13): one line per same-game / parlay settings version, so tickets built under new settings are read on
+  // their own line. The file says which versions exist and in what words; an older file has no by_settings: no panel.
+  function resSettings(rows) {
+    if (!Array.isArray(rows) || !rows.length) return '';
+    const line = (r) => '<div class="rset" id="rset-' + esc(r.group) + '-' + esc(r.version) + '"><div class="rs1"><b>' + esc(r.label) + '</b> <span class="lb">settings v' + esc(r.version) + '</span>' + (r.current ? '<span class="lb on">now</span>' : '') + '</div>' +
+      '<div class="small sec rsw">' + esc(cap1(r.words)) + '</div>' +
+      '<div class="rsn">' + (r.settled ? '<b class="num">' + esc(r.hits) + '</b> of <b class="num">' + esc(r.settled) + '</b> settled hit · <b class="num">' + esc(hitText(r)) + '</b>' + (r.stated_pct != null ? ' <span class="muted">(the page said ' + esc(pct(r.stated_pct)) + ')</span>' : '') : '<span class="muted">none settled yet</span>') +
+      (r.pending ? ' <span class="muted">· ' + esc(r.pending) + ' pending</span>' : '') + '</div></div>';
+    return '<div class="panel" id="res-settings"><div class="ph"><h2>' + ICON.list + 'Before and after the settings</h2><span class="sub">each settings version on its own line</span></div><div class="pb">' + rows.map(line).join('') + '</div></div>';
+  }
   // --- tiles, filters, the list
   function resTiles(s) {
     const g = s.groups || {}, ex = s.overall_ex_sgp || {};
@@ -1632,6 +1683,7 @@
       '<label class="small sec" for="res-week">Week</label><select id="res-week" class="btn" aria-label="Week"><option value="all"' + (resUi.week === 'all' ? ' selected' : '') + '>All weeks</option>' + weeks.map((x) => '<option value="' + esc(x) + '"' + (String(resUi.week) === String(x) ? ' selected' : '') + '>Week ' + esc(x) + '</option>').join('') + '</select></div>';
     html += '<div class="panel" id="res-charts"><div class="ph"><h2>' + ICON.chart + 'Charts</h2><span class="sub">drawn from the graded record</span></div><div class="pb"><div class="charts">' +
       barsHitRate(s.kinds || {}) + linesCumulative(s.by_week || []) + mirrorWeeks(s.by_week || [], resUi.group) + barsTiers(s.by_tier || {}) + '</div></div></div>';
+    html += resSettings(s.by_settings);
     const rows = (d.items || []).filter(resMatch);
     const shown = rows.slice(0, resUi.shown);
     html += '<div class="panel" id="res-list"><div class="ph"><h2>' + ICON.list + 'Every suggestion</h2><span class="sub" id="res-count">' + esc(rows.length) + ' of ' + esc((d.items || []).length) + ' · newest week first</span></div><div class="pb">';
